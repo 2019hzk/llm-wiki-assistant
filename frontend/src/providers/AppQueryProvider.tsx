@@ -1,0 +1,94 @@
+"use client";
+
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AlertCircle, X } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+
+import { ApiBusinessError } from "@/api/client";
+
+interface ToastEntry {
+  id: number;
+  code: string;
+  message: string;
+}
+
+function formatQueryError(error: unknown): { code: string; message: string } {
+  if (error instanceof ApiBusinessError) {
+    return { code: error.code, message: error.message };
+  }
+  if (error instanceof Error) {
+    return { code: "NETWORK_ERROR", message: error.message };
+  }
+  return { code: "UNKNOWN_ERROR", message: String(error) };
+}
+
+export function AppQueryProvider({ children }: { children: React.ReactNode }) {
+  const [toasts, setToasts] = useState<ToastEntry[]>([]);
+  const nextIdRef = useRef(1);
+
+  const pushErrorToast = useCallback((error: unknown, silent?: boolean) => {
+    if (silent) return;
+    const { code, message } = formatQueryError(error);
+    const id = nextIdRef.current++;
+    setToasts((prev) => [...prev.slice(-2), { id, code, message }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 5500);
+  }, []);
+
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        queryCache: new QueryCache({
+          onError: (error, query) => {
+            const silent = Boolean(query.meta?.silentError);
+            pushErrorToast(error, silent);
+          },
+        }),
+        mutationCache: new MutationCache({
+          onError: (error, _vars, _ctx, mutation) => {
+            const silent = Boolean(mutation.meta?.silentError);
+            pushErrorToast(error, silent);
+          },
+        }),
+        defaultOptions: {
+          queries: {
+            staleTime: 15_000,
+            retry: 1,
+            refetchOnWindowFocus: false,
+          },
+        },
+      })
+  );
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+
+      {toasts.length > 0 && (
+        <div className="fixed top-4 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-auto">
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              className="rounded-xl bg-rose-950/90 backdrop-blur-xl border border-rose-400/45 px-4 py-3 text-rose-100 shadow-2xl flex items-start gap-2.5"
+            >
+              <AlertCircle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
+              <div className="min-w-0 flex-1">
+                <div className="text-[11px] font-mono text-rose-300/90">{toast.code}</div>
+                <div className="text-xs leading-relaxed break-words mt-0.5">{toast.message}</div>
+              </div>
+              <button
+                type="button"
+                aria-label="关闭提示"
+                onClick={() => setToasts((prev) => prev.filter((item) => item.id !== toast.id))}
+                className="text-rose-300 hover:text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </QueryClientProvider>
+  );
+}
