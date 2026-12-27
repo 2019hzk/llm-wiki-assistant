@@ -16,6 +16,7 @@ dependencies = [
     "imageio-ffmpeg>=0.5.1",
     "openai>=1.60.0",
     "pgvector>=0.3.6",
+    "pycryptodomex>=3.20.0",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.7.0",
     "pypdf>=5.1.0",
@@ -25,6 +26,7 @@ dependencies = [
     "structlog>=24.4.0",
     "trafilatura>=1.12.0",
     "uvicorn[standard]>=0.32.0",
+    "yt-dlp>=2025.1.0",
 ]
 
 [dependency-groups]

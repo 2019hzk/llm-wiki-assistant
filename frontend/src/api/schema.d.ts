@@ -341,6 +341,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/videos/wechat/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Wechat Candidates */
+        get: operations["list_wechat_candidates_api_v1_videos_wechat_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/import/wechat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Wechat Video */
+        post: operations["import_wechat_video_api_v1_videos_import_wechat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/import/douyin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Douyin Video */
+        post: operations["import_douyin_video_api_v1_videos_import_douyin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/open-folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Video Folder */
+        post: operations["open_video_folder_api_v1_videos_open_folder_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/videos/upload": {
         parameters: {
             query?: never;
@@ -437,6 +505,23 @@ export interface paths {
         };
         /** Get Video Thumb */
         get: operations["get_video_thumb_api_v1_videos__video_id__thumb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/{video_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Video File */
+        get: operations["download_video_file_api_v1_videos__video_id__download_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -675,6 +760,11 @@ export interface components {
             /** Tags */
             tags?: string | null;
             /**
+             * Auto Transcribe
+             * @default true
+             */
+            auto_transcribe: boolean;
+            /**
              * Auto Ingest
              * @default true
              */
@@ -833,6 +923,64 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** ImportDouyinVideoRequest */
+        ImportDouyinVideoRequest: {
+            /** Text */
+            text: string;
+            /** Title */
+            title?: string | null;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Auto Transcribe
+             * @default true
+             */
+            auto_transcribe: boolean;
+            /**
+             * Auto Ingest
+             * @default true
+             */
+            auto_ingest: boolean;
+        };
+        /** ImportWechatVideoRequest */
+        ImportWechatVideoRequest: {
+            /** External Id */
+            external_id: string;
+            /** Url */
+            url: string;
+            /**
+             * Url Token
+             * @default
+             */
+            url_token: string;
+            /**
+             * Decode Key
+             * @default
+             */
+            decode_key: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Author
+             * @default
+             */
+            author: string;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Auto Transcribe
+             * @default true
+             */
+            auto_transcribe: boolean;
+            /**
+             * Auto Ingest
+             * @default true
+             */
+            auto_ingest: boolean;
+        };
         /** IngestJobResponse */
         IngestJobResponse: {
             /** Id */
@@ -962,6 +1110,16 @@ export interface components {
             /** Created At */
             created_at: string;
         };
+        /** OpenVideoFolderRequest */
+        OpenVideoFolderRequest: {
+            /** Video Id */
+            video_id?: string | null;
+        };
+        /** OpenVideoFolderResponse */
+        OpenVideoFolderResponse: {
+            /** Opened Path */
+            opened_path: string;
+        };
         /** RawFileSummary */
         RawFileSummary: {
             /** Path */
@@ -1006,6 +1164,8 @@ export interface components {
         SettingsResponse: {
             /** Vault Path */
             vault_path: string;
+            /** Video Save Dir */
+            video_save_dir: string;
             /** Llm Base Url */
             llm_base_url: string;
             /** Llm Api Key Masked */
@@ -1043,6 +1203,8 @@ export interface components {
             vault_path?: string | null;
             /** Media Path */
             media_path?: string | null;
+            /** Video Save Dir */
+            video_save_dir?: string | null;
             /** Llm Base Url */
             llm_base_url?: string | null;
             /** Llm Api Key */
@@ -1147,6 +1309,23 @@ export interface components {
             /** Created At */
             created_at?: string | null;
             /**
+             * Source Platform
+             * @default upload
+             */
+            source_platform: string;
+            /**
+             * Source Author
+             * @default
+             */
+            source_author: string;
+            /**
+             * Source Url
+             * @default
+             */
+            source_url: string;
+            /** Local Archive Path */
+            local_archive_path?: string | null;
+            /**
              * Transcript Text
              * @default
              */
@@ -1207,6 +1386,23 @@ export interface components {
             transcript_preview: string;
             /** Created At */
             created_at?: string | null;
+            /**
+             * Source Platform
+             * @default upload
+             */
+            source_platform: string;
+            /**
+             * Source Author
+             * @default
+             */
+            source_author: string;
+            /**
+             * Source Url
+             * @default
+             */
+            source_url: string;
+            /** Local Archive Path */
+            local_archive_path?: string | null;
         };
         /** VideoSegment */
         VideoSegment: {
@@ -1216,6 +1412,57 @@ export interface components {
             end: number;
             /** Text */
             text: string;
+        };
+        /** WechatCandidateItem */
+        WechatCandidateItem: {
+            /** External Id */
+            external_id: string;
+            /** Feed Id */
+            feed_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Full Description
+             * @default
+             */
+            full_description: string;
+            /**
+             * Author
+             * @default
+             */
+            author: string;
+            /** Url */
+            url: string;
+            /**
+             * Url Token
+             * @default
+             */
+            url_token: string;
+            /**
+             * Decode Key
+             * @default
+             */
+            decode_key: string;
+            /** Captured At */
+            captured_at?: string | null;
+            /**
+             * Already Imported
+             * @default false
+             */
+            already_imported: boolean;
+            /** Imported Video Id */
+            imported_video_id?: string | null;
+        };
+        /** WechatCandidateListResponse */
+        WechatCandidateListResponse: {
+            /** Supported */
+            supported: boolean;
+            /** Profiles Found */
+            profiles_found: boolean;
+            /** Video Save Dir */
+            video_save_dir: string;
+            /** Items */
+            items?: components["schemas"]["WechatCandidateItem"][];
         };
         /** WikiGraphResponse */
         WikiGraphResponse: {
@@ -1892,6 +2139,125 @@ export interface operations {
             };
         };
     };
+    list_wechat_candidates_api_v1_videos_wechat_candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WechatCandidateListResponse"];
+                };
+            };
+        };
+    };
+    import_wechat_video_api_v1_videos_import_wechat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportWechatVideoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_douyin_video_api_v1_videos_import_douyin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportDouyinVideoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_video_folder_api_v1_videos_open_folder_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenVideoFolderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenVideoFolderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     upload_video_api_v1_videos_upload_post: {
         parameters: {
             query?: never;
@@ -1928,7 +2294,7 @@ export interface operations {
     list_videos_api_v1_videos_get: {
         parameters: {
             query?: {
-                /** @description Search title or spoken transcript */
+                /** @description Search title, author, or spoken transcript */
                 q?: string;
             };
             header?: never;
@@ -2119,6 +2485,37 @@ export interface operations {
         };
     };
     get_video_thumb_api_v1_videos__video_id__thumb_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_video_file_api_v1_videos__video_id__download_get: {
         parameters: {
             query?: never;
             header?: never;

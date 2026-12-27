@@ -14,25 +14,25 @@ import {
 
 const MODEL_PRESETS = [
   {
-    name: "DeepSeek",
+    name: "深度求索",
     baseUrl: "https://api.deepseek.com/v1",
     plan: "deepseek-chat",
     compile: "deepseek-chat",
   },
   {
-    name: "Gemini",
+    name: "双子星",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
     plan: "gemini-2.5-flash",
     compile: "gemini-2.5-pro",
   },
   {
-    name: "OpenAI",
+    name: "开放人工智能",
     baseUrl: "https://api.openai.com/v1",
     plan: "gpt-4o-mini",
     compile: "gpt-4o",
   },
   {
-    name: "Ollama 本地",
+    name: "本地模型",
     baseUrl: "http://127.0.0.1:11434/v1",
     plan: "qwen2.5:14b",
     compile: "qwen2.5:14b",
@@ -60,6 +60,7 @@ export default function SettingsPage() {
   const reindex = useReindexMutation();
 
   const [vaultPath, setVaultPath] = useState("");
+  const [videoSaveDir, setVideoSaveDir] = useState("");
   const [llmBaseUrl, setLlmBaseUrl] = useState("");
   const [llmApiKey, setLlmApiKey] = useState("");
   const [apiKeyHint, setApiKeyHint] = useState("");
@@ -78,20 +79,21 @@ export default function SettingsPage() {
   useEffect(() => {
     if (!settingsData) return;
     setVaultPath(settingsData.vault_path);
+    setVideoSaveDir(settingsData.video_save_dir);
     setLlmBaseUrl(settingsData.llm_base_url);
     setHasKey(settingsData.has_api_key);
     setApiKeyHint(
       settingsData.has_api_key
-        ? `已配置 (${settingsData.llm_api_key_masked})，留空则保持不变`
-        : "输入 API Key (sk-...)"
+        ? `已配置（${settingsData.llm_api_key_masked}），留空则保持不变`
+        : "请输入大模型访问密钥"
     );
     setPlanModel(settingsData.llm_plan_model);
     setCompileModel(settingsData.llm_compile_model);
     setAsrProvider(settingsData.asr_provider);
     setAsrKeyHint(
       settingsData.has_asr_key
-        ? `已配置 (${settingsData.asr_api_key_masked})，留空则保持不变`
-        : "输入百炼或 ASR API Key"
+        ? `已配置（${settingsData.asr_api_key_masked}），留空则保持不变`
+        : "请输入语音转写访问密钥"
     );
     setAsrBaseUrl(settingsData.asr_base_url);
     setAsrModel(settingsData.asr_model);
@@ -132,6 +134,7 @@ export default function SettingsPage() {
       const cleanTitle = skyTitle.trim() || "完美世界";
       const updated = await updateSettings.mutateAsync({
         vault_path: vaultPath.trim(),
+        video_save_dir: videoSaveDir.trim() || undefined,
         llm_base_url: llmBaseUrl.trim(),
         llm_api_key: llmApiKey.trim() || undefined,
         llm_plan_model: planModel.trim(),
@@ -150,7 +153,7 @@ export default function SettingsPage() {
           detail: { sky_title: updated.sky_title, sky_theme: updated.sky_theme },
         })
       );
-      setMessage("设置与苍穹特效配置已保存至 PostgreSQL 并立即生效！");
+      setMessage("设置与苍穹特效配置已保存至数据库并立即生效！");
     } catch (err) {
       setMessage(`保存失败: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -167,22 +170,19 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-8 pt-40 lg:pt-44 pb-12 space-y-5">
-      <header className="holo-card rounded-2xl px-7 py-5 flex items-center justify-between gap-4">
-        <div>
-          <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.2em] text-emerald-300 mb-1">
-            Engine, Sky Inscription &amp; Telemetry
-          </div>
-          <h1 className="font-editorial text-[28px] font-semibold tracking-tight text-white">
+    <div className="max-w-5xl mx-auto px-8 pt-40 lg:pt-44 pb-16 space-y-6">
+      <header className="holo-card rounded-2xl px-8 py-6 flex items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-white">
             系统设置
           </h1>
-          <p className="text-[14px] text-slate-200 mt-1">
-            自定义苍穹粒子题字、昼夜四时天象、本地知识库目录与大模型接口。
+          <p className="text-[14.5px] text-slate-300 leading-relaxed">
+            自定义苍穹粒子题字、昼夜四时天象、本地存储目录与大模型接口。
           </p>
         </div>
 
         <span
-          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border ${
+          className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium border ${
             hasKey
               ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/35"
               : "bg-amber-500/15 text-amber-300 border-amber-400/35"
@@ -191,7 +191,7 @@ export default function SettingsPage() {
           <span
             className={`w-2 h-2 rounded-full ${hasKey ? "bg-emerald-400" : "bg-amber-400"}`}
           />
-          {hasKey ? "模型密钥已就绪" : "待填写 API Key"}
+          {hasKey ? "模型密钥已就绪" : "待填写访问密钥"}
         </span>
       </header>
 
@@ -294,27 +294,45 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="p-6 space-y-3">
-            <div>
-              <h2 className="text-[15px] font-semibold text-white">本地知识库目录 (Vault)</h2>
-              <p className="text-xs text-slate-300 mt-0.5">
-                所有原始资料与沉淀页面均以标准 Markdown 存放于此，可直接用 Obsidian 打开。
-              </p>
+          <div className="p-6 space-y-5">
+            <div className="space-y-2">
+              <div>
+                <h2 className="text-[15px] font-semibold text-white">本地知识库目录</h2>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  所有原始资料与沉淀页面均以标准本地文档存放于此，可随时用笔记软件打开。
+                </p>
+              </div>
+              <input
+                type="text"
+                value={vaultPath}
+                onChange={(e) => setVaultPath(e.target.value)}
+                className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
+              />
             </div>
-            <input
-              type="text"
-              value={vaultPath}
-              onChange={(e) => setVaultPath(e.target.value)}
-              className="holo-input w-full px-4 py-2.5 text-sm font-mono rounded-xl"
-            />
+
+            <div className="space-y-2 pt-2">
+              <div>
+                <h2 className="text-[15px] font-semibold text-white">本地原视频保存目录</h2>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  微信视频号、抖音及本地上传的原片均按可读文件名同步保存至此本地目录。
+                </p>
+              </div>
+              <input
+                type="text"
+                value={videoSaveDir}
+                onChange={(e) => setVideoSaveDir(e.target.value)}
+                placeholder="请输入本地视频文件夹完整路径"
+                className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
+              />
+            </div>
           </div>
 
           <div className="p-6 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <h2 className="text-[15px] font-semibold text-white">大模型接口 (OpenAI 兼容)</h2>
+                <h2 className="text-[15px] font-semibold text-white">大模型通用接口</h2>
                 <p className="text-xs text-slate-300 mt-0.5">
-                  用于入库时的目录规划（Stage 1）、并发编译（Stage 2）与流式问答。
+                  用于入库时的目录规划、并发编译与流式问答。
                 </p>
               </div>
 
@@ -333,51 +351,51 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-200 mb-1.5">Base URL</label>
+              <label className="block text-xs font-medium text-slate-200 mb-1.5">接口地址</label>
               <input
                 type="text"
                 value={llmBaseUrl}
                 onChange={(e) => setLlmBaseUrl(e.target.value)}
-                placeholder="https://api.deepseek.com/v1"
-                className="holo-input w-full px-4 py-2.5 text-sm font-mono rounded-xl"
+                placeholder="请输入大模型接口地址"
+                className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-200 mb-1.5">API Key</label>
+              <label className="block text-xs font-medium text-slate-200 mb-1.5">访问密钥</label>
               <input
                 type="password"
                 value={llmApiKey}
                 onChange={(e) => setLlmApiKey(e.target.value)}
                 placeholder={apiKeyHint}
-                className="holo-input w-full px-4 py-2.5 text-sm font-mono rounded-xl"
+                className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div>
                 <label className="block text-xs font-medium text-slate-200 mb-1.5">
-                  Stage 1 规划模型
+                  规划阶段模型
                 </label>
                 <input
                   type="text"
                   value={planModel}
                   onChange={(e) => setPlanModel(e.target.value)}
-                  placeholder="deepseek-chat"
-                  className="holo-input w-full px-4 py-2.5 text-sm font-mono rounded-xl"
+                  placeholder="请输入规划模型名称"
+                  className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-200 mb-1.5">
-                  Stage 2 编译 / 问答模型
+                  编译与问答模型
                 </label>
                 <input
                   type="text"
                   value={compileModel}
                   onChange={(e) => setCompileModel(e.target.value)}
-                  placeholder="deepseek-chat"
-                  className="holo-input w-full px-4 py-2.5 text-sm font-mono rounded-xl"
+                  placeholder="请输入编译模型名称"
+                  className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
                 />
               </div>
             </div>
@@ -387,10 +405,10 @@ export default function SettingsPage() {
             <div>
               <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
                 <Mic className="w-4 h-4 text-cyan-300" />
-                视频语音转文字 (ASR) 引擎
+                视频语音转文字引擎
               </h2>
               <p className="text-xs text-slate-300 mt-0.5">
-                用于短视频音轨提取后的带时间戳语音识别，默认使用阿里云百炼 Paraformer。
+                用于短视频音轨提取后的带时间戳语音识别，默认使用阿里云百炼语音模型。
               </p>
             </div>
 
@@ -398,13 +416,13 @@ export default function SettingsPage() {
               {[
                 {
                   id: "dashscope" as const,
-                  label: "阿里云百炼 DashScope",
-                  sub: "paraformer-realtime-v2（原生毫秒级时间戳）",
+                  label: "阿里云百炼语音服务",
+                  sub: "原生毫秒级时间戳识别",
                 },
                 {
                   id: "openai_compat" as const,
-                  label: "OpenAI 兼容 ASR 接口",
-                  sub: "支持硅基流动 SenseVoice / Whisper",
+                  label: "通用语音转写接口",
+                  sub: "支持主流兼容语音识别服务",
                 },
               ].map((opt) => (
                 <button
@@ -425,38 +443,38 @@ export default function SettingsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-200 mb-1.5">ASR 模型名称</label>
+                <label className="block text-xs font-medium text-slate-200 mb-1.5">语音模型名称</label>
                 <input
                   type="text"
                   value={asrModel}
                   onChange={(e) => setAsrModel(e.target.value)}
-                  placeholder="paraformer-realtime-v2"
-                  className="holo-input w-full px-4 py-2.5 text-sm font-mono rounded-xl"
+                  placeholder="请输入语音识别模型名称"
+                  className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-200 mb-1.5">ASR API Key</label>
+                <label className="block text-xs font-medium text-slate-200 mb-1.5">语音服务密钥</label>
                 <input
                   type="password"
                   value={asrApiKey}
                   onChange={(e) => setAsrApiKey(e.target.value)}
                   placeholder={asrKeyHint}
-                  className="holo-input w-full px-4 py-2.5 text-sm font-mono rounded-xl"
+                  className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-200 mb-1.5">
-                ASR Base URL（OpenAI 兼容模式或专属工作空间回退地址）
+                语音接口地址（通用模式或回退地址）
               </label>
               <input
                 type="text"
                 value={asrBaseUrl}
                 onChange={(e) => setAsrBaseUrl(e.target.value)}
-                placeholder="https://api.openai.com/v1"
-                className="holo-input w-full px-4 py-2.5 text-sm font-mono rounded-xl"
+                placeholder="请输入语音转写接口地址"
+                className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
               />
             </div>
           </div>
@@ -477,16 +495,14 @@ export default function SettingsPage() {
           <div className="holo-card rounded-2xl p-5 space-y-4">
             <div className="flex items-center gap-2.5">
               <Database className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-[15px] font-semibold text-white">PostgreSQL 派生索引</h3>
+              <h3 className="text-[15px] font-semibold text-white">本地数据库派生索引</h3>
             </div>
             <div className="text-[13px] text-slate-200 space-y-1.5 leading-relaxed">
-              <div className="font-mono text-[12px] text-emerald-300">
-                PostgreSQL 16 + pgvector
-              </div>
+              <div className="text-[12px] text-emerald-300">关系与向量混合索引</div>
               <p className="text-slate-300">
                 {health?.database.ok
-                  ? "连接正常。数据库仅存放任务状态、双链、会话记忆与搜索索引，随时可从本地 Markdown 重建。"
-                  : `未连接：${health?.database.message || "请检查根目录 .env 配置"}`}
+                  ? "连接正常。数据库仅存放任务状态、双链、会话记忆与搜索索引，随时可从本地文档重建。"
+                  : `未连接：${health?.database.message || "请检查本地数据库配置"}`}
               </p>
             </div>
             <button
@@ -496,7 +512,7 @@ export default function SettingsPage() {
               className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-[13px] font-medium rounded-xl border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 disabled:opacity-60 transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${reindex.isPending ? "animate-spin" : ""}`} />
-              从 Markdown 重建索引
+              从本地文档重建索引
             </button>
           </div>
 
@@ -504,7 +520,7 @@ export default function SettingsPage() {
             <h3 className="font-semibold text-emerald-300 text-[14.5px]">天地异象联动说明</h3>
             <p>
               <strong className="text-white">灵气冲霄：</strong>
-              每当新采集资料在后台编译为 <code className="text-emerald-300">done</code>，山川河谷将自动升起金色光柱并降下 15 道庆典流星雨。
+              每当新采集资料在后台编译完成，山川河谷将自动升起金色光柱并降下 15 道庆典流星雨。
             </p>
             <p>
               <strong className="text-white">昼夜流转：</strong>

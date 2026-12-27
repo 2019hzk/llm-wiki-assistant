@@ -31,11 +31,11 @@ const STATUS_MAP: Record<string, { label: string; style: string }> = {
     style: "bg-slate-800/80 text-slate-300 border-slate-600/50",
   },
   planning: {
-    label: "Stage 1 · 规划目录",
+    label: "第一阶段 · 规划目录",
     style: "bg-cyan-500/15 text-cyan-300 border-cyan-400/35",
   },
   compiling: {
-    label: "Stage 2 · 并发编译",
+    label: "第二阶段 · 并发编译",
     style: "bg-emerald-500/15 text-emerald-300 border-emerald-400/35",
   },
   done: {
@@ -80,7 +80,7 @@ export default function InboxPage() {
         setNoteTitle("");
         setNoteContent("");
       } else {
-        if (!selectedFile) throw new Error("请选择 .pdf、.md 或 .txt 文件");
+        if (!selectedFile) throw new Error("请选择本地文档或文本文件");
         await captureFile.mutateAsync(selectedFile);
         setSelectedFile(null);
       }
@@ -92,21 +92,14 @@ export default function InboxPage() {
   const doneCount = jobs.filter((j) => j.status === "done").length;
 
   return (
-    <div className="max-w-4xl mx-auto px-8 pt-40 lg:pt-44 pb-12 space-y-5">
-      <header className="holo-card rounded-2xl px-7 py-5 flex items-center justify-between gap-4">
-        <div>
-          <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.2em] text-emerald-300 mb-1">
-            Nature &amp; Neural Ingestion
-          </div>
-          <h1 className="font-editorial text-[28px] font-semibold tracking-tight text-white">
+    <div className="max-w-4xl mx-auto px-8 pt-40 lg:pt-44 pb-16 space-y-6">
+      <header className="holo-card rounded-2xl px-8 py-6 flex items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-white">
             采集箱
           </h1>
-          <p className="text-[14px] text-slate-200 mt-1">
-            归档原始素材至{" "}
-            <code className="text-xs font-mono bg-emerald-500/25 text-emerald-200 border border-emerald-300/40 px-1.5 py-0.5 rounded">
-              raw/
-            </code>
-            ，由两阶段引擎自动规划并增量编织进你的知识星图。
+          <p className="text-[14.5px] text-slate-300 leading-relaxed">
+            归档原始素材至原始资料层，由两阶段引擎自动规划并增量编织进你的知识星图。
           </p>
         </div>
 
@@ -162,7 +155,7 @@ export default function InboxPage() {
                   required
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://example.com/article"
+                  placeholder="请输入完整网页链接地址"
                   className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
                 />
               </div>
@@ -197,7 +190,7 @@ export default function InboxPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  正文内容（支持 Markdown）
+                  正文内容（支持富文本与纯文本）
                 </label>
                 <textarea
                   rows={6}
@@ -215,10 +208,10 @@ export default function InboxPage() {
             <label className="block border border-dashed border-emerald-400/35 hover:border-emerald-400/70 rounded-xl p-8 text-center bg-[#040c12]/60 hover:bg-emerald-500/10 transition-all cursor-pointer">
               <Upload className="w-6 h-6 text-emerald-400 mx-auto mb-2" />
               <div className="text-sm font-medium text-slate-100">
-                {selectedFile ? selectedFile.name : "点击选择本地 .pdf / .md / .txt 文件"}
+                {selectedFile ? selectedFile.name : "点击选择本地文档或纯文本文件"}
               </div>
               <div className="text-xs text-slate-400 mt-1">
-                PDF 将自动按页提取正文，归档至 raw/ 目录并编译沉淀
+                文档将自动按页提取正文，归档至原始资料层并编译沉淀
               </div>
               <input
                 type="file"
@@ -237,7 +230,7 @@ export default function InboxPage() {
 
           <div className="flex items-center justify-between pt-2">
             <span className="text-xs text-slate-400">
-              编译完成后自动生成 Git 提交记录，可随时审查或回滚
+              编译完成后自动生成版本提交记录，可随时审查或回滚
             </span>
             <button
               type="submit"
@@ -331,8 +324,8 @@ export default function InboxPage() {
                           </span>
                         )}
                         {totalTokens > 0 && (
-                          <span className="font-mono text-cyan-300/80">
-                            {totalTokens.toLocaleString()} tokens
+                          <span className="text-cyan-300/80">
+                            消耗 {totalTokens.toLocaleString()} 字元
                           </span>
                         )}
                       </div>
@@ -379,7 +372,7 @@ export default function InboxPage() {
                           href={`/review?commit=${job.commit_hash}`}
                           className="inline-flex items-center gap-1 text-xs font-mono text-cyan-300 hover:text-cyan-200 ml-auto transition-colors"
                         >
-                          Diff {job.commit_hash.slice(0, 7)}
+                          查看改动 {job.commit_hash.slice(0, 7)}
                           <ArrowUpRight className="w-3 h-3" />
                         </Link>
                       )}

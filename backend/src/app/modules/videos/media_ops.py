@@ -287,17 +287,27 @@ def format_transcript_markdown(
     height: int,
     segments: list[dict[str, Any]],
     full_text: str,
+    source_platform: str = "upload",
+    source_author: str = "",
 ) -> str:
+    platform_map = {"wechat_channels": "微信视频号", "douyin": "抖音", "upload": "本地上传"}
     lines = [
         f"# {title}",
         "",
         f"- **视频 ID**：`{video_id}`",
-        f"- **原始文件名**：`{filename}`",
-        f"- **视频时长**：`{format_timestamp(duration_sec)}`（{width}×{height}）",
-        "",
-        "## 带时间戳语音逐字稿",
-        "",
+        f"- **来源平台**：{platform_map.get(source_platform, source_platform)}",
     ]
+    if source_author:
+        lines.append(f"- **原作者**：{source_author}")
+    lines.extend(
+        [
+            f"- **原始文件名**：`{filename}`",
+            f"- **视频时长**：`{format_timestamp(duration_sec)}`（{width}×{height}）",
+            "",
+            "## 带时间戳语音逐字稿",
+            "",
+        ]
+    )
     if segments:
         for seg in segments:
             ts = format_timestamp(float(seg.get("start", 0)))

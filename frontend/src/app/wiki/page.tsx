@@ -135,9 +135,9 @@ function WikiWorkbenchInner() {
                   索引与规范
                 </div>
                 {[
-                  { path: "index.md", label: "Wiki 目录", sub: "INDEX" },
-                  { path: "log.md", label: "变更日志", sub: "LOG" },
-                  { path: "schema.md", label: "编写规范", sub: "SCHEMA" },
+                  { path: "index.md", label: "知识总览" },
+                  { path: "log.md", label: "变更日志" },
+                  { path: "schema.md", label: "编写规范" },
                 ].map((item) => {
                   const active = activePath === item.path;
                   return (
@@ -145,29 +145,18 @@ function WikiWorkbenchInner() {
                       key={item.path}
                       type="button"
                       onClick={() => navigateTo(item.path)}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[14.5px] transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-[14.5px] transition-all cursor-pointer ${
                         active
                           ? "bg-emerald-500/20 text-white font-semibold border border-emerald-400/45 shadow-[0_0_20px_rgba(16,185,129,0.16)]"
                           : "text-slate-200 border border-transparent hover:bg-white/[0.06] hover:text-white"
                       }`}
                     >
-                      <span className="flex items-center gap-2.5 truncate">
-                        <FileCode2
-                          className={`w-4 h-4 shrink-0 ${
-                            active ? "text-emerald-300" : "text-cyan-400/80"
-                          }`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </span>
-                      <span
-                        className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
-                          active
-                            ? "bg-emerald-400/20 text-emerald-200"
-                            : "text-slate-400 bg-white/[0.04]"
+                      <FileCode2
+                        className={`w-4 h-4 shrink-0 ${
+                          active ? "text-emerald-300" : "text-cyan-400/80"
                         }`}
-                      >
-                        {item.sub}
-                      </span>
+                      />
+                      <span className="truncate">{item.label}</span>
                     </button>
                   );
                 })}
@@ -214,7 +203,7 @@ function WikiWorkbenchInner() {
               {tree && tree.raw_files.length > 0 && (
                 <div className="space-y-1.5 pt-4 border-t border-emerald-400/15">
                   <div className="text-[13px] font-semibold tracking-wide text-amber-300/90 px-2.5 pb-1 flex items-center justify-between">
-                    <span>原始资料 (raw)</span>
+                    <span>原始资料</span>
                     <span className="font-mono text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25">
                       {tree.raw_files.length}
                     </span>

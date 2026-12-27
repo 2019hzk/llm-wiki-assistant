@@ -115,8 +115,8 @@ export default function AskPage() {
       {/* Left: Persisted Conversations Sidebar */}
       <aside className="w-[260px] shrink-0 bg-[#040d14]/65 backdrop-blur-xl border-r border-emerald-400/18 flex flex-col">
         <div className="p-4 border-b border-emerald-400/15 space-y-3">
-          <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-300/90">
-            Conversations
+          <div className="text-[12.5px] font-medium tracking-wider text-emerald-300/90">
+            历史会话
           </div>
           <button
             type="button"
@@ -174,16 +174,13 @@ export default function AskPage() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <div className="flex-1 overflow-y-auto px-8 pt-10 pb-8">
           <div className="max-w-4xl mx-auto space-y-5">
-            <header className="holo-card rounded-2xl px-7 py-5 flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.2em] text-emerald-300 mb-1">
-                  POST SSE Native Agent · Hybrid Retrieval
-                </div>
-                <h1 className="font-editorial text-[26px] font-semibold tracking-tight text-white">
+            <header className="holo-card rounded-2xl px-8 py-6 flex items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <h1 className="font-editorial text-[28px] font-semibold tracking-tight text-white">
                   知识库流式问答
                 </h1>
-                <p className="text-[13.5px] text-slate-200 mt-1">
-                  自主检索 Wiki 目录与混合索引，实时展示思考步骤与工具调用；高价值洞察支持一键反哺知识库。
+                <p className="text-[14px] text-slate-300 leading-relaxed">
+                  自主检索知识目录与混合索引，实时展示思考步骤与工具调用；高价值洞察支持一键反哺知识库。
                 </p>
               </div>
             </header>
@@ -196,7 +193,7 @@ export default function AskPage() {
                 <div>
                   <h2 className="text-base font-semibold text-white">向你的第二大脑提问</h2>
                   <p className="text-[13.5px] text-slate-300 mt-1">
-                    会话自动持久化至 PostgreSQL，刷新页面不丢失，随时可切回左侧历史对话继续追问。
+                    会话自动持久化至本地数据库，刷新页面不丢失，随时可切回左侧历史对话继续追问。
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-2.5 pt-1">
@@ -236,22 +233,22 @@ export default function AskPage() {
                     >
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <span
-                          className={`text-xs font-mono font-semibold uppercase tracking-wider ${
+                          className={`text-xs font-semibold tracking-wide ${
                             msg.role === "user" ? "text-cyan-300" : "text-emerald-300"
                           }`}
                         >
                           {msg.role === "user"
-                            ? "You · 提问"
+                            ? "我的提问"
                             : msg.status === "cancelled"
-                              ? "LLM Wiki · 已手动中止"
-                              : "LLM Wiki · 基于知识库回答"}
+                              ? "知识库 · 已手动中止"
+                              : "知识库回答"}
                         </span>
 
                         {msg.role === "assistant" && msg.content.trim() && (
                           <div className="flex items-center gap-2.5">
                             {totalTokens > 0 && (
-                              <span className="text-[11.5px] font-mono text-slate-400">
-                                {totalTokens.toLocaleString()} tokens
+                              <span className="text-[11.5px] text-slate-400">
+                                消耗 {totalTokens.toLocaleString()} 字元
                               </span>
                             )}
                             <button
@@ -271,7 +268,7 @@ export default function AskPage() {
                               ) : (
                                 <BookmarkPlus className="w-3.5 h-3.5 text-amber-300" />
                               )}
-                              {isWritten ? "已加入沉淀队列" : "一键沉淀回 Wiki"}
+                              {isWritten ? "已加入沉淀队列" : "一键沉淀回知识库"}
                             </button>
                           </div>
                         )}
@@ -291,7 +288,7 @@ export default function AskPage() {
                             <div className="pt-3 border-t border-sky-200/15">
                               <div className="text-[11.5px] text-slate-400 mb-2 flex items-center gap-1.5">
                                 <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-                                本次检索参考的 Wiki 页面：
+                                本次检索参考的知识页面：
                               </div>
                               <div className="flex flex-wrap gap-2">
                                 {citations.map((c) => (
@@ -319,8 +316,8 @@ export default function AskPage() {
                 {streamState.isStreaming && (
                   <>
                     <div className="holo-card rounded-2xl p-6 border-cyan-300/35 bg-[#072038]/75">
-                      <div className="text-xs font-mono font-semibold uppercase tracking-wider text-cyan-300 mb-3">
-                        You · 提问
+                      <div className="text-xs font-semibold tracking-wide text-cyan-300 mb-3">
+                        我的提问
                       </div>
                       <p className="text-[15px] text-white leading-relaxed whitespace-pre-wrap">
                         {streamState.pendingQuestion}
@@ -329,9 +326,9 @@ export default function AskPage() {
 
                     <div className="holo-card rounded-2xl p-6 border-emerald-300/40 space-y-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-300 flex items-center gap-2">
+                        <span className="text-xs font-semibold tracking-wide text-emerald-300 flex items-center gap-2">
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          LLM Wiki · 流式推理中
+                          正在检索并生成回答
                         </span>
                       </div>
 
@@ -396,7 +393,7 @@ export default function AskPage() {
                   handleAsk();
                 }
               }}
-              placeholder="输入你想问知识库的问题...（Enter 发送，Shift + Enter 换行）"
+              placeholder="输入你想问知识库的问题...（按回车发送，换行请用组合键）"
               className="holo-input flex-1 px-4 py-2.5 text-[14.5px] rounded-xl resize-none"
             />
             {streamState.isStreaming ? (

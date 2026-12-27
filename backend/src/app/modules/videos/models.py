@@ -27,3 +27,14 @@ class MediaVideo(TimestampMixin, Base):
     raw_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
     ingest_job_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_platform: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="upload", server_default="upload", index=True
+    )
+    source_author: Mapped[str] = mapped_column(
+        String(256), nullable=False, default="", server_default=""
+    )
+    source_external_id: Mapped[str | None] = mapped_column(
+        String(128), nullable=True, index=True
+    )
+    source_url: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    local_archive_path: Mapped[str | None] = mapped_column(String(512), nullable=True)

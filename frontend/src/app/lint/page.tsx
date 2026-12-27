@@ -45,17 +45,14 @@ export default function LintPage() {
   const ungroundedPages = report?.ungrounded_pages ?? [];
 
   return (
-    <div className="max-w-5xl mx-auto px-8 pt-40 lg:pt-44 pb-12 space-y-6">
-      <header className="holo-card rounded-2xl px-7 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.2em] text-emerald-300 mb-1">
-            LLM Wiki Health &amp; Lint
-          </div>
-          <h1 className="font-editorial text-[28px] font-semibold tracking-tight text-white">
+    <div className="max-w-5xl mx-auto px-8 pt-40 lg:pt-44 pb-16 space-y-7">
+      <header className="holo-card rounded-2xl px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="space-y-1.5">
+          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-white">
             知识库健康巡检
           </h1>
-          <p className="text-[14px] text-slate-200 mt-1">
-            定期排查断链、孤立页面、缺溯源词条，并调用 AI 检测跨页观点冲突与重复概念。
+          <p className="text-[14.5px] text-slate-300 leading-relaxed">
+            定期排查断链、孤立页面、缺溯源词条，并智能检测跨页观点冲突与重复概念。
           </p>
         </div>
 
@@ -85,7 +82,7 @@ export default function LintPage() {
             ) : (
               <Sparkles className="w-3.5 h-3.5" />
             )}
-            深度 AI 冲突巡检
+            深度智能冲突巡检
           </button>
         </div>
       </header>
@@ -112,7 +109,7 @@ export default function LintPage() {
             </div>
 
             <div className="holo-card rounded-2xl p-5">
-              <div className="text-xs text-slate-400">AI 语义发现</div>
+              <div className="text-xs text-slate-400">智能语义发现</div>
               <div className="text-3xl font-bold font-mono mt-1 text-amber-300">
                 {aiFindings.length}
               </div>
@@ -147,7 +144,7 @@ export default function LintPage() {
           <section className="holo-card rounded-2xl p-6 space-y-4">
             <h2 className="text-[15.5px] font-semibold text-white flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-300" />
-              AI 深度语义巡检发现 ({aiFindings.length})
+              智能深度语义巡检发现（{aiFindings.length}）
             </h2>
             {aiFindings.length === 0 ? (
               <div className="text-[13.5px] text-slate-300 flex items-center gap-2">
@@ -246,7 +243,7 @@ export default function LintPage() {
             <div className="holo-card rounded-2xl p-5 space-y-3">
               <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                 <FileWarning className="w-4 h-4 text-amber-400" />
-                缺少 raw/ 溯源 ({ungroundedPages.length})
+                缺少原始资料溯源（{ungroundedPages.length}）
               </h3>
               {ungroundedPages.length === 0 ? (
                 <p className="text-xs text-slate-400">所有页面均包含原始资料溯源。</p>

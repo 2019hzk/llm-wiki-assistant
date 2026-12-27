@@ -33,7 +33,7 @@ function ReviewPageInner() {
     if (!activeHash) return;
     if (
       !confirm(
-        `确定要回滚提交 ${activeHash.slice(0, 7)} 吗？将生成一条新的 Revert 记录并同步刷新索引。`
+        `确定要回滚提交 ${activeHash.slice(0, 7)} 吗？将生成一条新的回滚记录并同步刷新索引。`
       )
     ) {
       return;
@@ -51,17 +51,16 @@ function ReviewPageInner() {
   return (
     <div className="h-screen flex overflow-hidden">
       <div className="w-[320px] shrink-0 bg-[#040d14]/65 backdrop-blur-xl border-r border-emerald-400/18 flex flex-col">
-        <div className="px-5 py-5 border-b border-emerald-400/15">
-          <div className="text-[11.5px] font-mono uppercase tracking-[0.16em] text-emerald-400/90">
-            Git Audit Log
-          </div>
-          <h1 className="font-editorial text-[22px] font-semibold text-white mt-0.5">变更审查</h1>
-          <p className="text-[13px] text-slate-300 mt-1">每次 AI 沉淀自动留痕，支持逐行对比与回滚</p>
+        <div className="px-5 py-6 border-b border-emerald-400/15 space-y-1.5">
+          <h1 className="font-editorial text-[24px] font-semibold text-white">变更审查</h1>
+          <p className="text-[13px] text-slate-300 leading-relaxed">
+            每次知识沉淀自动留痕，支持逐行对比与一键回滚
+          </p>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
           {commits.length === 0 ? (
-            <div className="p-6 text-[14px] text-slate-400 text-center">暂无 Git 提交记录</div>
+            <div className="p-6 text-[14px] text-slate-400 text-center">暂无版本提交记录</div>
           ) : (
             commits.map((c) => {
               const active = c.hash === activeHash;
@@ -114,7 +113,7 @@ function ReviewPageInner() {
         )}
 
         {loadingDiff ? (
-          <div className="text-base text-slate-300">加载 Diff 中...</div>
+          <div className="text-base text-slate-300">正在加载改动详情...</div>
         ) : diffData ? (
           <>
             <div className="holo-card rounded-2xl p-6 flex items-start justify-between gap-4">
@@ -124,7 +123,7 @@ function ReviewPageInner() {
                   <h2 className="text-[17px] font-semibold text-white">{diffData.message}</h2>
                 </div>
                 <div className="text-[13px] text-slate-300">
-                  Commit <code className="font-mono text-emerald-300">{diffData.short_hash}</code> ·{" "}
+                  版本 <code className="font-mono text-emerald-300">{diffData.short_hash}</code> ·{" "}
                   {diffData.author} · {new Date(diffData.date).toLocaleString("zh-CN")}
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2">

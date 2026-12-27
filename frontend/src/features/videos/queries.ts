@@ -4,8 +4,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   apiClient,
+  type ImportDouyinVideoPayload,
+  type ImportWechatVideoPayload,
   type MediaVideoDetail,
   type MediaVideoItem,
+  type OpenVideoFolderPayload,
+  type WechatCandidateListResponse,
   unwrapApi,
   uploadMultipart,
 } from "@/api/client";
@@ -14,9 +18,10 @@ export const videoKeys = {
   all: ["videos"] as const,
   list: (q: string) => ["videos", "list", q] as const,
   detail: (id: string) => ["videos", "detail", id] as const,
+  wechatCandidates: ["videos", "wechat-candidates"] as const,
 };
 
-const BUSY_VIDEO_STATUSES = new Set(["uploaded", "transcribing", "ingesting"]);
+const BUSY_VIDEO_STATUSES = new Set(["downloading", "transcribing", "ingesting"]);
 
 export function getVideoThumbUrl(id: string): string {
   return `/api/v1/videos/${encodeURIComponent(id)}/thumb`;
@@ -24,6 +29,10 @@ export function getVideoThumbUrl(id: string): string {
 
 export function getVideoStreamUrl(id: string): string {
   return `/api/v1/videos/${encodeURIComponent(id)}/stream`;
+}
+
+export function getVideoDownloadUrl(id: string): string {
+  return `/api/v1/videos/${encodeURIComponent(id)}/download`;
 }
 
 export function useVideosQuery(searchQuery: string) {
@@ -56,6 +65,44 @@ export function useVideoDetailQuery(videoId: string | null) {
   });
 }
 
+export function useWechatCandidatesQuery(enabled: boolean) {
+  return useQuery<WechatCandidateListResponse>({
+    queryKey: videoKeys.wechatCandidates,
+    queryFn: async () => unwrapApi(await apiClient.GET("/api/v1/videos/wechat/candidates")),
+    enabled,
+    refetchInterval: enabled ? 5_000 : false,
+  });
+}
+
+export function useImportWechatVideoMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: ImportWechatVideoPayload) =>
+      unwrapApi(await apiClient.POST("/api/v1/videos/import/wechat", { body })),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: videoKeys.all });
+    },
+  });
+}
+
+export function useImportDouyinVideoMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: ImportDouyinVideoPayload) =>
+      unwrapApi(await apiClient.POST("/api/v1/videos/import/douyin", { body })),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: videoKeys.all });
+    },
+  });
+}
+
+export function useOpenVideoFolderMutation() {
+  return useMutation({
+    mutationFn: async (body: OpenVideoFolderPayload = {}) =>
+      unwrapApi(await apiClient.POST("/api/v1/videos/open-folder", { body })),
+  });
+}
+
 export function useUploadVideoMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -63,13 +110,16 @@ export function useUploadVideoMutation() {
       file: File;
       title?: string;
       tags?: string;
+      auto_transcribe?: boolean;
       auto_ingest?: boolean;
     }) => {
       const form = new FormData();
       form.append("file", payload.file);
       if (payload.title) form.append("title", payload.title);
       if (payload.tags) form.append("tags", payload.tags);
-      form.append("auto_ingest", String(payload.auto_ingest ?? true));
+      const autoTranscribe = payload.auto_transcribe ?? true;
+      form.append("auto_transcribe", String(autoTranscribe));
+      form.append("auto_ingest", String(autoTranscribe ? (payload.auto_ingest ?? true) : false));
       return uploadMultipart<MediaVideoItem>("/api/v1/videos/upload", form);
     },
     onSuccess: () => {

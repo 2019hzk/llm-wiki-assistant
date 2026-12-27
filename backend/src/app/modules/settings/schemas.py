@@ -11,6 +11,7 @@ class RuntimeConfig(BaseModel):
 
     vault_path: str
     media_path: str
+    video_save_dir: str = ""
     llm_base_url: str
     llm_api_key: str
     llm_plan_model: str
@@ -31,6 +32,7 @@ class SettingsResponse(BaseModel):
     """Public settings payload with masked credentials."""
 
     vault_path: str
+    video_save_dir: str
     llm_base_url: str
     llm_api_key_masked: str
     has_api_key: bool
@@ -48,6 +50,7 @@ class SettingsResponse(BaseModel):
 class SettingsUpdateRequest(BaseModel):
     vault_path: str | None = None
     media_path: str | None = None
+    video_save_dir: str | None = None
     llm_base_url: str | None = None
     llm_api_key: str | None = None
     llm_plan_model: str | None = None

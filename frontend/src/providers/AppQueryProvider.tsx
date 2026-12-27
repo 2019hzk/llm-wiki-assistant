@@ -12,14 +12,24 @@ interface ToastEntry {
   message: string;
 }
 
+const ERROR_CODE_LABELS: Record<string, string> = {
+  INVALID_INPUT: "输入参数有误",
+  VALIDATION_ERROR: "表单校验未通过",
+  NOT_FOUND: "未找到对应记录",
+  EXTERNAL_SERVICE_ERROR: "外部服务调用失败",
+  NETWORK_ERROR: "网络连接异常",
+  UNKNOWN_ERROR: "操作失败",
+};
+
 function formatQueryError(error: unknown): { code: string; message: string } {
   if (error instanceof ApiBusinessError) {
-    return { code: error.code, message: error.message };
+    const label = ERROR_CODE_LABELS[error.code] ?? "请求未完成";
+    return { code: label, message: error.message };
   }
   if (error instanceof Error) {
-    return { code: "NETWORK_ERROR", message: error.message };
+    return { code: "网络连接异常", message: error.message };
   }
-  return { code: "UNKNOWN_ERROR", message: String(error) };
+  return { code: "操作失败", message: String(error) };
 }
 
 export function AppQueryProvider({ children }: { children: React.ReactNode }) {
@@ -74,7 +84,7 @@ export function AppQueryProvider({ children }: { children: React.ReactNode }) {
             >
               <AlertCircle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] font-mono text-rose-300/90">{toast.code}</div>
+                <div className="text-[11.5px] font-medium text-rose-300/90">{toast.code}</div>
                 <div className="text-xs leading-relaxed break-words mt-0.5">{toast.message}</div>
               </div>
               <button

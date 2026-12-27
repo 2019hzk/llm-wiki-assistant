@@ -10,10 +10,15 @@ from app.api.deps import DbSession, SessionFactory, VaultWriteLock
 from app.core.exceptions import ValidationDomainError
 from app.modules.videos.schemas import (
     DeleteVideoResponse,
+    ImportDouyinVideoRequest,
+    ImportWechatVideoRequest,
+    OpenVideoFolderRequest,
+    OpenVideoFolderResponse,
     UpdateVideoRequest,
     VideoDetailResponse,
     VideoIngestResponse,
     VideoItemResponse,
+    WechatCandidateListResponse,
 )
 from app.modules.videos.service import VideoService
 
@@ -54,6 +59,59 @@ def _parse_byte_range(range_header: str, file_size: int) -> tuple[int, int]:
     return max(0, start), min(end, file_size - 1)
 
 
+@router.get("/videos/wechat/candidates", response_model=WechatCandidateListResponse)
+async def list_wechat_candidates(
+    session_factory: SessionFactory,
+) -> WechatCandidateListResponse:
+    return await _service.list_wechat_candidates(session_factory)
+
+
+@router.post("/videos/import/wechat", response_model=VideoItemResponse)
+async def import_wechat_video(
+    req: ImportWechatVideoRequest,
+    background_tasks: BackgroundTasks,
+    session_factory: SessionFactory,
+    vault_lock: VaultWriteLock,
+) -> VideoItemResponse:
+    item, should_start = await _service.prepare_wechat_import(session_factory, payload=req)
+    if should_start:
+        background_tasks.add_task(
+            _service.run_wechat_import_pipeline,
+            session_factory,
+            video_id=item.id,
+            payload=req,
+            vault_lock=vault_lock,
+        )
+    return item
+
+
+@router.post("/videos/import/douyin", response_model=VideoItemResponse)
+async def import_douyin_video(
+    req: ImportDouyinVideoRequest,
+    background_tasks: BackgroundTasks,
+    session_factory: SessionFactory,
+    vault_lock: VaultWriteLock,
+) -> VideoItemResponse:
+    item, should_start = await _service.prepare_douyin_import(session_factory, payload=req)
+    if should_start:
+        background_tasks.add_task(
+            _service.run_douyin_import_pipeline,
+            session_factory,
+            video_id=item.id,
+            payload=req,
+            vault_lock=vault_lock,
+        )
+    return item
+
+
+@router.post("/videos/open-folder", response_model=OpenVideoFolderResponse)
+async def open_video_folder(
+    req: OpenVideoFolderRequest,
+    session_factory: SessionFactory,
+) -> OpenVideoFolderResponse:
+    return await _service.open_local_folder(session_factory, video_id=req.video_id)
+
+
 @router.post("/videos/upload", response_model=VideoItemResponse)
 async def upload_video(
     background_tasks: BackgroundTasks,
@@ -62,6 +120,7 @@ async def upload_video(
     file: UploadFile = File(...),
     title: str | None = Form(default=None),
     tags: str | None = Form(default=None),
+    auto_transcribe: bool = Form(default=True),
     auto_ingest: bool = Form(default=True),
 ) -> VideoItemResponse:
     orig_name = file.filename or "video.mp4"
@@ -82,20 +141,27 @@ async def upload_video(
         title=title,
         raw_tags=tags,
     )
-    background_tasks.add_task(
-        _service.process_pipeline,
-        session_factory,
-        video_id=video_id,
-        auto_ingest=auto_ingest,
-        vault_lock=vault_lock,
-    )
+    if auto_transcribe:
+        background_tasks.add_task(
+            _service.process_pipeline,
+            session_factory,
+            video_id=video_id,
+            auto_ingest=auto_ingest,
+            vault_lock=vault_lock,
+        )
+    else:
+        background_tasks.add_task(
+            _service.probe_uploaded_only,
+            session_factory,
+            video_id=video_id,
+        )
     return item
 
 
 @router.get("/videos", response_model=list[VideoItemResponse])
 async def list_videos(
     session: DbSession,
-    q: str = Query("", description="Search title or spoken transcript"),
+    q: str = Query("", description="Search title, author, or spoken transcript"),
 ) -> list[VideoItemResponse]:
     return await _service.list_videos(session, query=q)
 
@@ -165,6 +231,14 @@ async def ingest_video_to_wiki(
 async def get_video_thumb(video_id: str, session: DbSession) -> FileResponse:
     thumb_file = await _service.resolve_thumb_path(session, video_id=video_id)
     return FileResponse(thumb_file, media_type="image/jpeg")
+
+
+@router.get("/videos/{video_id}/download")
+async def download_video_file(video_id: str, session: DbSession) -> FileResponse:
+    file_path, dl_name, content_type = await _service.resolve_download_file(
+        session, video_id=video_id
+    )
+    return FileResponse(file_path, media_type=content_type, filename=dl_name)
 
 
 @router.get("/videos/{video_id}/stream", response_model=None)

@@ -354,7 +354,7 @@ export default function GraphPage() {
             <Sparkles className="w-8 h-8 text-amber-300 mx-auto" />
             <h2 className="text-lg font-semibold text-white">星图等待你的第一颗星辰</h2>
             <p className="text-[13.5px] text-slate-300 leading-relaxed">
-              当前知识库还没有已编译的 Wiki 页面。去「采集箱」导入一篇文章、PDF 或笔记，你的知识星宿就会在这里点亮互联！
+              当前知识库还没有已编译的页面。去「采集箱」导入一篇文章、文档或笔记，你的知识星宿就会在这里点亮互联！
             </p>
             <Link
               href="/inbox"

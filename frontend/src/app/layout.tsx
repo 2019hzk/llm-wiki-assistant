@@ -5,8 +5,8 @@ import { WorkspaceStage } from "@/components/WorkspaceStage";
 import { AppQueryProvider } from "@/providers/AppQueryProvider";
 
 export const metadata: Metadata = {
-  title: "LLM Wiki — 完美世界知识沉淀工作台",
-  description: "基于 LLM Wiki 架构的个人知识沉淀系统",
+  title: "完美世界 — 个人知识沉淀工作台",
+  description: "个人知识沉淀与短视频管理工作台",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
