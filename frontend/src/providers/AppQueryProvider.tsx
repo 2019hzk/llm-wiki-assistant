@@ -5,6 +5,7 @@ import { AlertCircle, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { ApiBusinessError } from "@/api/client";
+import { authKeys } from "@/features/auth/queries";
 
 interface ToastEntry {
   id: number;
@@ -13,6 +14,7 @@ interface ToastEntry {
 }
 
 const ERROR_CODE_LABELS: Record<string, string> = {
+  UNAUTHORIZED: "登录已过期",
   INVALID_INPUT: "输入参数有误",
   VALIDATION_ERROR: "表单校验未通过",
   NOT_FOUND: "未找到对应记录",
@@ -46,30 +48,36 @@ export function AppQueryProvider({ children }: { children: React.ReactNode }) {
     }, 5500);
   }, []);
 
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        queryCache: new QueryCache({
-          onError: (error, query) => {
-            const silent = Boolean(query.meta?.silentError);
-            pushErrorToast(error, silent);
-          },
-        }),
-        mutationCache: new MutationCache({
-          onError: (error, _vars, _ctx, mutation) => {
-            const silent = Boolean(mutation.meta?.silentError);
-            pushErrorToast(error, silent);
-          },
-        }),
-        defaultOptions: {
-          queries: {
-            staleTime: 15_000,
-            retry: 1,
-            refetchOnWindowFocus: false,
-          },
+  const [queryClient] = useState(() => {
+    const client = new QueryClient({
+      queryCache: new QueryCache({
+        onError: (error, query) => {
+          if (error instanceof ApiBusinessError && error.status === 401 && query.queryKey[0] !== "auth") {
+            client.invalidateQueries({ queryKey: authKeys.me });
+          }
+          const silent = Boolean(query.meta?.silentError);
+          pushErrorToast(error, silent);
         },
-      })
-  );
+      }),
+      mutationCache: new MutationCache({
+        onError: (error, _vars, _ctx, mutation) => {
+          if (error instanceof ApiBusinessError && error.status === 401) {
+            client.invalidateQueries({ queryKey: authKeys.me });
+          }
+          const silent = Boolean(mutation.meta?.silentError);
+          pushErrorToast(error, silent);
+        },
+      }),
+      defaultOptions: {
+        queries: {
+          staleTime: 15_000,
+          retry: 1,
+          refetchOnWindowFocus: false,
+        },
+      },
+    });
+    return client;
+  });
 
   return (
     <QueryClientProvider client={queryClient}>

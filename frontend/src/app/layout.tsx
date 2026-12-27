@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Sidebar } from "@/components/Sidebar";
-import { WorkspaceStage } from "@/components/WorkspaceStage";
+import { AppShell } from "@/components/AppShell";
 import { AppQueryProvider } from "@/providers/AppQueryProvider";
 
 export const metadata: Metadata = {
@@ -14,8 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="zh-CN">
       <body className="h-screen overflow-hidden flex bg-[#04132c] text-[#e6f4f1] antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
         <AppQueryProvider>
-          <Sidebar />
-          <WorkspaceStage>{children}</WorkspaceStage>
+          <AppShell>{children}</AppShell>
         </AppQueryProvider>
       </body>
     </html>

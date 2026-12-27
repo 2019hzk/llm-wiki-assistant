@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sqlalchemy import desc, or_, select, update
+from sqlalchemy import desc, func, or_, select, update
 
 from app.core.database import BaseRepository, utcnow
 from app.modules.videos.models import MediaVideo
@@ -52,6 +52,10 @@ class VideoRepository(BaseRepository[MediaVideo]):
         )
         rows = (await self.session.execute(stmt)).all()
         return {str(ext_id): str(vid_id) for ext_id, vid_id in rows if ext_id}
+
+    async def count_videos(self) -> int:
+        res = await self.session.execute(select(func.count(MediaVideo.id)))
+        return int(res.scalar_one() or 0)
 
     async def mark_stranded_videos_failed(self, *, reason: str) -> int:
         stmt = (

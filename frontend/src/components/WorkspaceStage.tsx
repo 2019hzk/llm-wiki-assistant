@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock, Eye, EyeOff, Moon, Sparkles, Sun, Sunset } from "lucide-react";
 
@@ -25,6 +26,8 @@ export interface SkyConfigEventDetail {
 }
 
 export function WorkspaceStage({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isWelcomePage = pathname === "/";
   const [immersive, setImmersive] = useState(false);
   const [skyTitle, setSkyTitle] = useState("完美世界");
   const [skyTheme, setSkyTheme] = useState<SkyThemeMode>("auto");
@@ -107,12 +110,14 @@ export function WorkspaceStage({ children }: { children: React.ReactNode }) {
   const ThemeIcon = currentThemeMeta.icon;
 
   return (
-    <div className="relative flex-1 h-screen overflow-hidden">
-      <NeuralParticleCanvas
-        skyTitle={skyTitle}
-        skyTheme={skyTheme}
-        celebrationSeq={celebrationSeq}
-      />
+    <div className="relative flex-1 h-screen overflow-hidden bg-[#030916]">
+      {!isWelcomePage && (
+        <NeuralParticleCanvas
+          skyTitle={skyTitle}
+          skyTheme={skyTheme}
+          celebrationSeq={celebrationSeq}
+        />
+      )}
 
       {celebrationToast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-40 px-5 py-2.5 rounded-full bg-amber-950/80 backdrop-blur-xl border border-amber-300/50 text-amber-100 text-sm font-medium shadow-[0_0_30px_rgba(251,191,36,0.4)] flex items-center gap-2.5 pointer-events-none">
@@ -123,13 +128,14 @@ export function WorkspaceStage({ children }: { children: React.ReactNode }) {
 
       <main
         className={`relative z-10 h-full overflow-y-auto transition-opacity duration-500 ${
-          immersive ? "opacity-0 pointer-events-none select-none" : "opacity-100"
+          !isWelcomePage && immersive ? "opacity-0 pointer-events-none select-none" : "opacity-100"
         }`}
       >
         {children}
       </main>
 
-      <div className="fixed bottom-5 right-5 z-30 flex items-center gap-2">
+      {!isWelcomePage && (
+        <div className="fixed bottom-5 right-5 z-30 flex items-center gap-2">
         <button
           type="button"
           onClick={cycleTheme}
@@ -168,7 +174,8 @@ export function WorkspaceStage({ children }: { children: React.ReactNode }) {
             </>
           )}
         </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

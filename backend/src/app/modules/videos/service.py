@@ -504,6 +504,9 @@ class VideoService:
         else:
             await self.probe_uploaded_only(session_factory, video_id=video_id)
 
+    async def count_videos(self, session: AsyncSession) -> int:
+        return await VideoRepository(session).count_videos()
+
     async def list_videos(
         self, session: AsyncSession, *, query: str = "", limit: int = 100
     ) -> list[VideoItemResponse]:

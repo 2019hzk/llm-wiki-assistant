@@ -24,6 +24,7 @@ from app.core.config import get_settings
 from app.core.database import Base
 from app.core.vault import VaultManager
 from app.main import app as fastapi_app
+from app.modules.auth.service import SESSION_COOKIE_NAME, AuthService
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -192,9 +193,16 @@ async def api_client(
     fastapi_app.dependency_overrides[get_session_factory] = lambda: concurrent_session_factory
     fastapi_app.dependency_overrides[get_vault_write_lock] = lambda: vault_lock
 
+    auth_token = AuthService().issue_token(
+        username=get_settings().auth_username, ttl_seconds=3600
+    )
     transport = httpx.ASGITransport(app=fastapi_app)
     try:
-        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://testserver",
+            cookies={SESSION_COOKIE_NAME: auth_token},
+        ) as client:
             yield client
     finally:
         fastapi_app.dependency_overrides.clear()

@@ -1,5 +1,9 @@
-import { redirect } from "next/navigation";
+"use client";
 
-export default function HomePage() {
-  redirect("/inbox");
+import { HuangCinemaMenu } from "@/components/HuangCinemaMenu";
+import { useWelcomeGuideQuery } from "@/features/voice/queries";
+
+export default function WelcomePage() {
+  const { data: guide } = useWelcomeGuideQuery();
+  return <HuangCinemaMenu guide={guide} />;
 }

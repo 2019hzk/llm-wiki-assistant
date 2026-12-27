@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     backend_port: int = 8000
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
+    # Built-in single-user authentication
+    auth_username: str = "huzhongkui"
+    auth_password: SecretStr = SecretStr("huzhongkui686868")
+    auth_secret_key: SecretStr = SecretStr("")
+    auth_session_ttl_hours: int = 168
+
     @computed_field  # type: ignore[prop-decorator]
     @property
     def sqlalchemy_database_uri(self) -> str:

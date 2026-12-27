@@ -1,7 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, Database, Mic, Moon, RefreshCw, Save, Sparkles, Sun, Sunset } from "lucide-react";
+import {
+  Clock,
+  Database,
+  Mic,
+  Moon,
+  Music,
+  RefreshCw,
+  Save,
+  Sparkles,
+  Sun,
+  Sunset,
+  Trash2,
+  Upload,
+  Volume2,
+} from "lucide-react";
 
 import type { AsrProviderMode, SkyThemeMode } from "@/api/client";
 import type { SkyConfigEventDetail } from "@/components/WorkspaceStage";
@@ -11,6 +25,11 @@ import {
   useSettingsQuery,
   useUpdateSettingsMutation,
 } from "@/features/settings/queries";
+import {
+  useDeleteCustomBgmMutation,
+  useUploadCustomBgmMutation,
+  useWelcomeGuideQuery,
+} from "@/features/voice/queries";
 
 const MODEL_PRESETS = [
   {
@@ -56,8 +75,11 @@ const TITLE_SUGGESTIONS = ["完美世界", "一叶遮天", "格物致知", "知�
 export default function SettingsPage() {
   const { data: settingsData } = useSettingsQuery();
   const { data: health } = useHealthQuery();
+  const { data: welcomeGuide } = useWelcomeGuideQuery();
   const updateSettings = useUpdateSettingsMutation();
   const reindex = useReindexMutation();
+  const uploadCustomBgm = useUploadCustomBgmMutation();
+  const deleteCustomBgm = useDeleteCustomBgmMutation();
 
   const [vaultPath, setVaultPath] = useState("");
   const [videoSaveDir, setVideoSaveDir] = useState("");
@@ -72,6 +94,8 @@ export default function SettingsPage() {
   const [asrKeyHint, setAsrKeyHint] = useState("");
   const [asrBaseUrl, setAsrBaseUrl] = useState("");
   const [asrModel, setAsrModel] = useState("paraformer-realtime-v2");
+  const [voiceGuideEnabled, setVoiceGuideEnabled] = useState(true);
+  const [bgmEnabled, setBgmEnabled] = useState(true);
   const [skyTitle, setSkyTitle] = useState("完美世界");
   const [skyTheme, setSkyTheme] = useState<SkyThemeMode>("auto");
   const [message, setMessage] = useState<string | null>(null);
@@ -97,6 +121,8 @@ export default function SettingsPage() {
     );
     setAsrBaseUrl(settingsData.asr_base_url);
     setAsrModel(settingsData.asr_model);
+    setVoiceGuideEnabled(settingsData.voice_guide_enabled ?? true);
+    setBgmEnabled(settingsData.bgm_enabled ?? true);
     setSkyTitle(settingsData.sky_title || "完美世界");
     setSkyTheme(settingsData.sky_theme);
   }, [settingsData]);
@@ -143,6 +169,9 @@ export default function SettingsPage() {
         asr_api_key: asrApiKey.trim() || undefined,
         asr_base_url: asrBaseUrl.trim(),
         asr_model: asrModel.trim(),
+        tts_voice: "longxiaocheng_v2",
+        voice_guide_enabled: voiceGuideEnabled,
+        bgm_enabled: bgmEnabled,
         sky_title: cleanTitle,
         sky_theme: skyTheme,
       });
@@ -476,6 +505,92 @@ export default function SettingsPage() {
                 placeholder="请输入语音转写接口地址"
                 className="holo-input w-full px-4 py-2.5 text-sm rounded-xl"
               />
+            </div>
+          </div>
+
+          <div className="p-6 space-y-4">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div>
+                <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
+                  <Volume2 className="w-4 h-4 text-emerald-300" />
+                  欢迎页开场声场与背景音乐
+                </h2>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  开场语音固定采用深邃低音「龙小诚」，播报「荒，欢迎来到完美世界。」；支持上传你自己的《完美世界》原声配乐。
+                </p>
+              </div>
+              <div className="flex items-center gap-4 flex-wrap">
+                <label className="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={bgmEnabled}
+                    onChange={(e) => setBgmEnabled(e.target.checked)}
+                    className="rounded accent-amber-400"
+                  />
+                  开启背景音乐
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={voiceGuideEnabled}
+                    onChange={(e) => setVoiceGuideEnabled(e.target.checked)}
+                    className="rounded accent-emerald-400"
+                  />
+                  登录进入时自动播报
+                </label>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-[#040e1a]/70 border border-sky-200/18 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs text-slate-200">
+                <Music className="w-4 h-4 text-amber-300 shrink-0" />
+                <span>
+                  {welcomeGuide?.bgm_url
+                    ? "已启用自定义《完美世界》原声背景音乐"
+                    : "当前使用内置仙侠史诗配乐（可上传本地音频或视频自动抽取原声）"}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/45 text-xs font-medium text-amber-100 transition-colors cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadCustomBgm.isPending ? "处理中..." : "上传原声配乐"}</span>
+                  <input
+                    type="file"
+                    accept=".mp3,.wav,.ogg,.m4a,.mp4,.mov,.webm,.mkv"
+                    disabled={uploadCustomBgm.isPending}
+                    onChange={async (e) => {
+                      const picked = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!picked) return;
+                      setMessage(null);
+                      try {
+                        await uploadCustomBgm.mutateAsync(picked);
+                        setMessage("已成功设置自定义《完美世界》背景音乐，回到欢迎页即可试听！");
+                      } catch (err) {
+                        setMessage(`上传配乐失败: ${err instanceof Error ? err.message : String(err)}`);
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+
+                {welcomeGuide?.bgm_url && (
+                  <button
+                    type="button"
+                    disabled={deleteCustomBgm.isPending}
+                    onClick={async () => {
+                      setMessage(null);
+                      await deleteCustomBgm.mutateAsync();
+                      setMessage("已恢复为内置仙侠史诗配乐。");
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-400/35 bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-200 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    恢复默认
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

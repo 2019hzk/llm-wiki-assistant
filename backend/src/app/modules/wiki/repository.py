@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Any
 
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.wiki.models import PageLink, WikiPage
@@ -19,6 +19,10 @@ class WikiRepository:
 
     async def list_all_links(self) -> Sequence[PageLink]:
         return (await self.session.execute(select(PageLink))).scalars().all()
+
+    async def count_pages(self) -> int:
+        res = await self.session.execute(select(func.count(WikiPage.path)))
+        return int(res.scalar_one() or 0)
 
     async def get_page(self, path: str) -> WikiPage | None:
         return await self.session.get(WikiPage, path)

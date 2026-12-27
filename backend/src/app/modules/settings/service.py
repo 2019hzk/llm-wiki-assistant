@@ -28,6 +28,10 @@ ALLOWED_UPDATE_KEYS = frozenset(
         "asr_api_key",
         "asr_base_url",
         "asr_model",
+        "tts_model",
+        "tts_voice",
+        "voice_guide_enabled",
+        "bgm_enabled",
         "sky_title",
         "sky_theme",
     }
@@ -68,6 +72,10 @@ def _build_env_defaults() -> dict[str, Any]:
         "asr_api_key": asr_key,
         "asr_base_url": env.asr_base_url or env.llm_base_url,
         "asr_model": env.asr_model,
+        "tts_model": "cosyvoice-v2",
+        "tts_voice": "longxiaocheng_v2",
+        "voice_guide_enabled": True,
+        "bgm_enabled": True,
         "sky_title": "完美世界",
         "sky_theme": "auto",
     }
@@ -116,6 +124,10 @@ def _to_public_response(cfg: RuntimeConfig) -> SettingsResponse:
         has_asr_key=bool(cfg.asr_api_key),
         asr_base_url=cfg.asr_base_url,
         asr_model=cfg.asr_model,
+        tts_model=cfg.tts_model,
+        tts_voice=cfg.tts_voice,
+        voice_guide_enabled=cfg.voice_guide_enabled,
+        bgm_enabled=cfg.bgm_enabled,
         sky_title=cfg.sky_title,
         sky_theme=cfg.sky_theme,
     )

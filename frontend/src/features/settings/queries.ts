@@ -40,6 +40,7 @@ export function useUpdateSettingsMutation() {
       unwrapApi(await apiClient.PUT("/api/v1/settings", { body })),
     onSuccess: (updated) => {
       qc.setQueryData(settingsKeys.all, updated);
+      qc.invalidateQueries({ queryKey: ["voice"] });
     },
   });
 }

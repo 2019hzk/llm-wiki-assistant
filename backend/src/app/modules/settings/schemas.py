@@ -24,6 +24,10 @@ class RuntimeConfig(BaseModel):
     asr_api_key: str
     asr_base_url: str
     asr_model: str
+    tts_model: str = "cosyvoice-v2"
+    tts_voice: str = "longxiaocheng_v2"
+    voice_guide_enabled: bool = True
+    bgm_enabled: bool = True
     sky_title: str
     sky_theme: SkyThemeMode
 
@@ -43,6 +47,10 @@ class SettingsResponse(BaseModel):
     has_asr_key: bool
     asr_base_url: str
     asr_model: str
+    tts_model: str
+    tts_voice: str
+    voice_guide_enabled: bool
+    bgm_enabled: bool
     sky_title: str
     sky_theme: SkyThemeMode
 
@@ -59,5 +67,9 @@ class SettingsUpdateRequest(BaseModel):
     asr_api_key: str | None = None
     asr_base_url: str | None = None
     asr_model: str | None = None
+    tts_model: str | None = None
+    tts_voice: str | None = None
+    voice_guide_enabled: bool | None = None
+    bgm_enabled: bool | None = None
     sky_title: str | None = None
     sky_theme: SkyThemeMode | None = None

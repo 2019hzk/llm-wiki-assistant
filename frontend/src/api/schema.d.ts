@@ -84,6 +84,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Current User */
+        get: operations["get_current_user_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings": {
         parameters: {
             query?: never;
@@ -547,6 +598,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/voice/welcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Welcome Guide */
+        get: operations["get_welcome_guide_api_v1_voice_welcome_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice/welcome/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Welcome Audio */
+        get: operations["get_welcome_audio_api_v1_voice_welcome_audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice/welcome/bgm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Welcome Bgm */
+        get: operations["get_welcome_bgm_api_v1_voice_welcome_bgm_get"];
+        put?: never;
+        /** Upload Custom Bgm */
+        post: operations["upload_custom_bgm_api_v1_voice_welcome_bgm_post"];
+        /** Delete Custom Bgm */
+        delete: operations["delete_custom_bgm_api_v1_voice_welcome_bgm_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lint/run": {
         parameters: {
             query?: never;
@@ -729,6 +833,16 @@ export interface components {
             /** Conversation Id */
             conversation_id?: string | null;
         };
+        /** AuthUserResponse */
+        AuthUserResponse: {
+            /** Username */
+            username: string;
+            /**
+             * Authenticated
+             * @default true
+             */
+            authenticated: boolean;
+        };
         /** BacklinkItem */
         BacklinkItem: {
             /** Path */
@@ -742,6 +856,14 @@ export interface components {
         };
         /** Body_capture_file_api_v1_capture_file_post */
         Body_capture_file_api_v1_capture_file_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /** Body_upload_custom_bgm_api_v1_voice_welcome_bgm_post */
+        Body_upload_custom_bgm_api_v1_voice_welcome_bgm_post: {
             /**
              * File
              * Format: binary
@@ -871,6 +993,13 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string;
+        };
+        /** CustomBgmResponse */
+        CustomBgmResponse: {
+            /** Has Custom Bgm */
+            has_custom_bgm: boolean;
+            /** Bgm Url */
+            bgm_url?: string | null;
         };
         /** DatabaseProbe */
         DatabaseProbe: {
@@ -1088,6 +1217,26 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Username */
+            username: string;
+            /** Password */
+            password: string;
+            /**
+             * Remember
+             * @default true
+             */
+            remember: boolean;
+        };
+        /** LogoutResponse */
+        LogoutResponse: {
+            /**
+             * Status
+             * @default logged_out
+             */
+            status: string;
+        };
         /** MessageItem */
         MessageItem: {
             /**
@@ -1189,6 +1338,14 @@ export interface components {
             asr_base_url: string;
             /** Asr Model */
             asr_model: string;
+            /** Tts Model */
+            tts_model: string;
+            /** Tts Voice */
+            tts_voice: string;
+            /** Voice Guide Enabled */
+            voice_guide_enabled: boolean;
+            /** Bgm Enabled */
+            bgm_enabled: boolean;
             /** Sky Title */
             sky_title: string;
             /**
@@ -1221,6 +1378,14 @@ export interface components {
             asr_base_url?: string | null;
             /** Asr Model */
             asr_model?: string | null;
+            /** Tts Model */
+            tts_model?: string | null;
+            /** Tts Voice */
+            tts_voice?: string | null;
+            /** Voice Guide Enabled */
+            voice_guide_enabled?: boolean | null;
+            /** Bgm Enabled */
+            bgm_enabled?: boolean | null;
             /** Sky Title */
             sky_title?: string | null;
             /** Sky Theme */
@@ -1413,6 +1578,15 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** VoiceOption */
+        VoiceOption: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Style */
+            style: string;
+        };
         /** WechatCandidateItem */
         WechatCandidateItem: {
             /** External Id */
@@ -1463,6 +1637,53 @@ export interface components {
             video_save_dir: string;
             /** Items */
             items?: components["schemas"]["WechatCandidateItem"][];
+        };
+        /** WelcomeCue */
+        WelcomeCue: {
+            /** Id */
+            id: string;
+            /** Target Href */
+            target_href: string;
+            /** Text */
+            text: string;
+            /** Start Sec */
+            start_sec: number;
+            /** End Sec */
+            end_sec: number;
+        };
+        /** WelcomeGuideResponse */
+        WelcomeGuideResponse: {
+            /** Greeting */
+            greeting: string;
+            /** Subtitle */
+            subtitle: string;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "morning" | "afternoon" | "evening" | "night";
+            /** Script Text */
+            script_text: string;
+            /** Cues */
+            cues: components["schemas"]["WelcomeCue"][];
+            /** Voice Id */
+            voice_id: string;
+            /** Voice Label */
+            voice_label: string;
+            /** Voice Guide Enabled */
+            voice_guide_enabled: boolean;
+            /** Bgm Enabled */
+            bgm_enabled: boolean;
+            /** Bgm Url */
+            bgm_url?: string | null;
+            /** Audio Url */
+            audio_url: string;
+            /** Voices */
+            voices: components["schemas"]["VoiceOption"][];
+            /** Wiki Page Count */
+            wiki_page_count: number;
+            /** Video Count */
+            video_count: number;
         };
         /** WikiGraphResponse */
         WikiGraphResponse: {
@@ -1641,6 +1862,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadyStatus"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthUserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogoutResponse"];
+                };
+            };
+        };
+    };
+    get_current_user_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthUserResponse"];
                 };
             };
         };
@@ -2573,6 +2867,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_welcome_guide_api_v1_voice_welcome_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WelcomeGuideResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_welcome_audio_api_v1_voice_welcome_audio_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_welcome_bgm_api_v1_voice_welcome_bgm_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    upload_custom_bgm_api_v1_voice_welcome_bgm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_custom_bgm_api_v1_voice_welcome_bgm_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomBgmResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_bgm_api_v1_voice_welcome_bgm_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomBgmResponse"];
                 };
             };
         };

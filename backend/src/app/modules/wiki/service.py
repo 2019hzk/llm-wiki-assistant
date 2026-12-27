@@ -225,6 +225,9 @@ class WikiService:
             for r in fused
         ]
 
+    async def count_pages(self, session: AsyncSession) -> int:
+        return await WikiRepository(session).count_pages()
+
     async def get_tree(self, session: AsyncSession) -> WikiTreeResponse:
         rows = await WikiRepository(session).list_all_pages()
         cfg = await self._settings.get_runtime_config(session)

@@ -8,6 +8,13 @@ export type { components, paths } from "@/api/schema";
 
 /** Convenience schema aliases derived directly from OpenAPI SSOT (zero manual duplication). */
 export type ApiSchemas = components["schemas"];
+export type AuthUser = ApiSchemas["AuthUserResponse"];
+export type LoginPayload = ApiSchemas["LoginRequest"];
+export type LogoutResult = ApiSchemas["LogoutResponse"];
+export type VoiceOption = ApiSchemas["VoiceOption"];
+export type WelcomeCue = ApiSchemas["WelcomeCue"];
+export type WelcomeGuide = ApiSchemas["WelcomeGuideResponse"];
+export type CustomBgmResult = ApiSchemas["CustomBgmResponse"];
 export type SkyThemeMode = ApiSchemas["SettingsResponse"]["sky_theme"];
 export type AsrProviderMode = ApiSchemas["SettingsResponse"]["asr_provider"];
 export type RuntimeSettings = ApiSchemas["SettingsResponse"];

@@ -54,6 +54,11 @@ class ForbiddenError(DomainError):
     error_code = "FORBIDDEN"
 
 
+class UnauthorizedError(DomainError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    error_code = "UNAUTHORIZED"
+
+
 class ExternalServiceError(DomainError):
     status_code = status.HTTP_502_BAD_GATEWAY
     error_code = "EXTERNAL_SERVICE_ERROR"

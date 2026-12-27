@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BookMarked,
   Compass,
@@ -9,14 +9,20 @@ import {
   Film,
   GitCommitHorizontal,
   Inbox,
+  LogOut,
   MessageSquareText,
   Settings,
   ShieldCheck,
+  Sparkles,
+  User,
 } from "lucide-react";
 
+import { useLogoutMutation } from "@/features/auth/queries";
 import { useHealthQuery } from "@/features/settings/queries";
+import { WELCOME_VOICE_SESSION_KEY } from "@/features/voice/useWelcomeVoice";
 
 const NAV_ITEMS = [
+  { href: "/", label: "开始欢迎", icon: Sparkles },
   { href: "/inbox", label: "采集箱", icon: Inbox },
   { href: "/videos", label: "视频库", icon: Film },
   { href: "/ask", label: "知识问答", icon: MessageSquareText },
@@ -27,11 +33,21 @@ const NAV_ITEMS = [
   { href: "/settings", label: "系统设置", icon: Settings },
 ];
 
-export function Sidebar() {
+export function Sidebar({ username }: { username?: string }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { data: health, isError: offline } = useHealthQuery();
+  const logoutMutation = useLogoutMutation();
 
   const dbConnected = !offline && Boolean(health?.database.ok);
+
+  const handleLogout = async () => {
+    if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem(WELCOME_VOICE_SESSION_KEY);
+    }
+    await logoutMutation.mutateAsync();
+    router.replace("/login");
+  };
 
   return (
     <aside className="w-[244px] shrink-0 h-screen bg-[#061a2c]/88 backdrop-blur-2xl text-slate-100 flex flex-col border-r border-sky-200/20 select-none z-20">
@@ -55,7 +71,10 @@ export function Sidebar() {
         </div>
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active =
+            item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Link
               key={item.href}
@@ -77,7 +96,26 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="p-4 border-t border-emerald-500/15">
+      <div className="p-4 border-t border-emerald-500/15 space-y-2.5">
+        {username && (
+          <div className="rounded-xl bg-[#08151f]/75 border border-sky-200/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <User className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+              <span className="text-[13px] text-slate-200 truncate">{username}</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+              title="退出登录"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] text-slate-300 hover:text-rose-200 hover:bg-rose-500/15 transition-colors shrink-0 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>退出</span>
+            </button>
+          </div>
+        )}
+
         <Link
           href="/settings"
           className="block rounded-xl bg-[#08151f]/90 hover:bg-[#0b1c29] border border-emerald-400/22 px-4 py-3.5 transition-all cursor-pointer"
