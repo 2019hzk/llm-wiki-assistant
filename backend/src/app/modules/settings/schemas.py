@@ -2,8 +2,28 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app import __version__
+
 SkyThemeMode = Literal["auto", "day", "dusk", "night"]
 AsrProviderMode = Literal["dashscope", "openai_compat"]
+ConnectionKind = Literal["llm", "asr"]
+StorageKind = Literal["vault", "videos"]
+
+
+class ConnectionResult(BaseModel):
+    ok: bool
+    message: str
+
+
+class DirectoryUsage(BaseModel):
+    size_bytes: int | None
+    free_bytes: int | None
+    total_bytes: int | None
+
+
+class StorageUsage(BaseModel):
+    vault: DirectoryUsage
+    videos: DirectoryUsage
 
 
 class RuntimeConfig(BaseModel):
@@ -35,6 +55,7 @@ class RuntimeConfig(BaseModel):
 class SettingsResponse(BaseModel):
     """Public settings payload with masked credentials."""
 
+    version: str = __version__
     vault_path: str
     video_save_dir: str
     llm_base_url: str

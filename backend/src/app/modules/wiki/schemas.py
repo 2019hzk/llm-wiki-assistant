@@ -91,3 +91,10 @@ class GraphLink(BaseModel):
 class WikiGraphResponse(BaseModel):
     nodes: list[GraphNode]
     links: list[GraphLink]
+
+
+class WikiOverviewResponse(BaseModel):
+    pages: int
+    links: int
+    videos: int
+    ingested_today: int

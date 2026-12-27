@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app import __version__
 from app.api.health import router as health_router
 from app.api.v1_router import legacy_api_router, v1_router
 from app.core.config import get_settings
@@ -36,7 +37,7 @@ def create_app() -> FastAPI:
 
     app = FastAPI(
         title="LLM Wiki Assistant API",
-        version="0.2.0",
+        version=__version__,
         lifespan=build_app_lifespan(startup_hooks=(_recover_stranded_tasks,)),
     )
     app.add_middleware(RequestIdMiddleware)

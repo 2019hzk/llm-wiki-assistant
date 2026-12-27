@@ -112,6 +112,21 @@ async def _retry_transient(
 class LLMClient:
     """Unified AsyncOpenAI gateway with tier routing, structured self-heal, and tracing."""
 
+    async def check_connection(self, cfg: RuntimeConfig) -> None:
+        models = dict.fromkeys(
+            resolve_model_for_tier(cfg, tier)
+            for tier in (ModelTier.DEEP_PLANNER, ModelTier.TOOL_WORKER)
+        )
+        async with build_openai_client(cfg, timeout=12.0) as client:
+            for model in models:
+                response = await client.chat.completions.create(
+                    model=model,
+                    messages=[{"role": "user", "content": "Reply OK."}],
+                    max_tokens=16,
+                )
+                if not response.choices:
+                    raise ExternalServiceError("模型没有返回有效响应")
+
     async def generate_structured(
         self,
         cfg: RuntimeConfig,

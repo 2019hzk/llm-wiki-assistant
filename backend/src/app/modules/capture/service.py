@@ -1,6 +1,7 @@
 import asyncio
 import uuid
 from collections.abc import Sequence
+from datetime import datetime, time, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -10,8 +11,11 @@ from app.core.vault import VaultManager
 from app.modules.capture.models import IngestJob
 from app.modules.capture.repository import CaptureRepository
 from app.modules.capture.schemas import (
+    CaptureHistoryPage,
+    CaptureHistoryResponse,
     CaptureNoteRequest,
     CaptureUrlRequest,
+    HistoryFilter,
     IngestJobResponse,
 )
 from app.modules.capture.scraper import (
@@ -176,6 +180,32 @@ class CaptureService:
     ) -> list[IngestJobResponse]:
         rows = await CaptureRepository(session).list_recent(limit=limit)
         return [serialize_ingest_job(r) for r in rows]
+
+    async def history(
+        self, session: AsyncSession, *, q: str, state: HistoryFilter, limit: int, offset: int
+    ) -> CaptureHistoryResponse:
+        repository = CaptureRepository(session)
+        midnight = datetime.combine(datetime.now().date(), time.min)
+        jobs, counts = await repository.history(
+            q=q.strip(),
+            state=state,
+            limit=limit,
+            offset=offset,
+            start=midnight.astimezone(),
+            end=(midnight + timedelta(days=1)).astimezone(),
+        )
+        pages = await repository.linked_pages({p for job in jobs for p in job.touched_pages or []})
+        return CaptureHistoryResponse(
+            items=[serialize_ingest_job(job) for job in jobs],
+            pages={
+                path: CaptureHistoryPage(title=title, summary=summary)
+                for path, (title, summary) in pages.items()
+            },
+            total=counts["total"],
+            today=counts["today"],
+            processing=counts["processing"],
+            done=counts["done"],
+        )
 
     async def get_job(self, session: AsyncSession, *, job_id: str) -> IngestJobResponse:
         job = await CaptureRepository(session).get_or_raise(job_id)

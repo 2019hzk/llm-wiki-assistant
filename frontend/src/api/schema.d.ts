@@ -153,6 +153,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/test/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Connection */
+        post: operations["test_connection_api_v1_settings_test__kind__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/storage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Storage Usage */
+        get: operations["storage_usage_api_v1_settings_storage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/open/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Folder */
+        post: operations["open_folder_api_v1_settings_open__kind__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wiki/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Wiki Overview */
+        get: operations["get_wiki_overview_api_v1_wiki_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wiki/tree": {
         parameters: {
             query?: never;
@@ -335,6 +403,23 @@ export interface paths {
         put?: never;
         /** Capture File */
         post: operations["capture_file_api_v1_capture_file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/capture/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Capture History */
+        get: operations["capture_history_api_v1_capture_history_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -899,6 +984,30 @@ export interface components {
             /** Missing Target */
             missing_target: string;
         };
+        /** CaptureHistoryPage */
+        CaptureHistoryPage: {
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+        };
+        /** CaptureHistoryResponse */
+        CaptureHistoryResponse: {
+            /** Items */
+            items: components["schemas"]["IngestJobResponse"][];
+            /** Pages */
+            pages: {
+                [key: string]: components["schemas"]["CaptureHistoryPage"];
+            };
+            /** Total */
+            total: number;
+            /** Today */
+            today: number;
+            /** Processing */
+            processing: number;
+            /** Done */
+            done: number;
+        };
         /** CaptureNoteRequest */
         CaptureNoteRequest: {
             /** Title */
@@ -954,6 +1063,13 @@ export interface components {
             date: string;
             /** Files Changed */
             files_changed: string[];
+        };
+        /** ConnectionResult */
+        ConnectionResult: {
+            /** Ok */
+            ok: boolean;
+            /** Message */
+            message: string;
         };
         /** ConversationCreateRequest */
         ConversationCreateRequest: {
@@ -1024,6 +1140,15 @@ export interface components {
             status: string;
             /** Id */
             id: string;
+        };
+        /** DirectoryUsage */
+        DirectoryUsage: {
+            /** Size Bytes */
+            size_bytes: number | null;
+            /** Free Bytes */
+            free_bytes: number | null;
+            /** Total Bytes */
+            total_bytes: number | null;
         };
         /** GraphLink */
         GraphLink: {
@@ -1311,6 +1436,11 @@ export interface components {
          * @description Public settings payload with masked credentials.
          */
         SettingsResponse: {
+            /**
+             * Version
+             * @default 0.2.0
+             */
+            version: string;
             /** Vault Path */
             vault_path: string;
             /** Video Save Dir */
@@ -1390,6 +1520,11 @@ export interface components {
             sky_title?: string | null;
             /** Sky Theme */
             sky_theme?: ("auto" | "day" | "dusk" | "night") | null;
+        };
+        /** StorageUsage */
+        StorageUsage: {
+            vault: components["schemas"]["DirectoryUsage"];
+            videos: components["schemas"]["DirectoryUsage"];
         };
         /** UpdateVideoRequest */
         UpdateVideoRequest: {
@@ -1692,6 +1827,17 @@ export interface components {
             /** Links */
             links: components["schemas"]["GraphLink"][];
         };
+        /** WikiOverviewResponse */
+        WikiOverviewResponse: {
+            /** Pages */
+            pages: number;
+            /** Links */
+            links: number;
+            /** Videos */
+            videos: number;
+            /** Ingested Today */
+            ingested_today: number;
+        };
         /** WikiPageDetailResponse */
         WikiPageDetailResponse: {
             /** Path */
@@ -1988,6 +2134,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_connection_api_v1_settings_test__kind__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "llm" | "asr";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    storage_usage_api_v1_settings_storage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageUsage"];
+                };
+            };
+        };
+    };
+    open_folder_api_v1_settings_open__kind__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "vault" | "videos";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_wiki_overview_api_v1_wiki_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiOverviewResponse"];
                 };
             };
         };
@@ -2327,6 +2573,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngestJobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    capture_history_api_v1_capture_history_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                state?: "all" | "processing" | "done" | "failed";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureHistoryResponse"];
                 };
             };
             /** @description Validation Error */

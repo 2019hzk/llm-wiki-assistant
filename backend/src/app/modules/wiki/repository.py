@@ -1,9 +1,12 @@
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.capture.models import IngestJob
+from app.modules.videos.models import MediaVideo
 from app.modules.wiki.models import PageLink, WikiPage
 
 
@@ -23,6 +26,32 @@ class WikiRepository:
     async def count_pages(self) -> int:
         res = await self.session.execute(select(func.count(WikiPage.path)))
         return int(res.scalar_one() or 0)
+
+    async def overview_counts(self, *, start: datetime, end: datetime) -> dict[str, int]:
+        """One read-only snapshot; omit dangling links just like the knowledge graph."""
+        paths = select(WikiPage.path)
+        links = (
+            select(func.count())
+            .select_from(PageLink)
+            .where(PageLink.source_path.in_(paths), PageLink.target_path.in_(paths))
+        )
+        completed = (
+            select(func.count())
+            .select_from(IngestJob)
+            .where(
+                IngestJob.status == "done",
+                IngestJob.finished_at >= start,
+                IngestJob.finished_at < end,
+            )
+        )
+        stmt = select(
+            select(func.count(WikiPage.path)).scalar_subquery().label("pages"),
+            links.scalar_subquery().label("links"),
+            select(func.count(MediaVideo.id)).scalar_subquery().label("videos"),
+            completed.scalar_subquery().label("ingested_today"),
+        )
+        row = (await self.session.execute(stmt)).mappings().one()
+        return {key: int(value) for key, value in row.items()}
 
     async def get_page(self, path: str) -> WikiPage | None:
         return await self.session.get(WikiPage, path)

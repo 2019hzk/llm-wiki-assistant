@@ -2,8 +2,10 @@ from fastapi import APIRouter, BackgroundTasks, File, Query, UploadFile
 
 from app.api.deps import DbSession, SessionFactory, VaultWriteLock
 from app.modules.capture.schemas import (
+    CaptureHistoryResponse,
     CaptureNoteRequest,
     CaptureUrlRequest,
+    HistoryFilter,
     IngestJobResponse,
 )
 from app.modules.capture.service import CaptureService
@@ -58,6 +60,18 @@ async def capture_file(
         _service.run_ingest, session_factory, job_id=job.id, vault_lock=vault_lock
     )
     return job
+
+
+@router.get("/capture/history", response_model=CaptureHistoryResponse)
+async def capture_history(
+    session: DbSession,
+    *,
+    q: str = Query(default="", max_length=200),
+    state: HistoryFilter = "all",
+    limit: int = Query(default=10, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> CaptureHistoryResponse:
+    return await _service.history(session, q=q, state=state, limit=limit, offset=offset)
 
 
 @router.get("/jobs", response_model=list[IngestJobResponse])

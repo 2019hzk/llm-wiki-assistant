@@ -18,6 +18,7 @@ class IngestPlanAction(BaseModel):
 
 class IngestPlan(BaseModel):
     summary: str = Field(min_length=1, description="一句话总结本次入库的核心收获（不超过40字）")
+    content_summary: str = Field(default="", description="面向读者的原始资料中文内容摘要")
     actions: list[IngestPlanAction] = Field(
         min_length=1,
         max_length=6,

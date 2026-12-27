@@ -6,6 +6,7 @@ from app.modules.wiki.schemas import (
     UpdateWikiPageRequest,
     UpdateWikiPageResponse,
     WikiGraphResponse,
+    WikiOverviewResponse,
     WikiPageDetailResponse,
     WikiSearchResponse,
     WikiTreeResponse,
@@ -14,6 +15,11 @@ from app.modules.wiki.service import WikiService
 
 router = APIRouter(tags=["wiki"])
 _service = WikiService()
+
+
+@router.get("/wiki/overview", response_model=WikiOverviewResponse)
+async def get_wiki_overview(session: DbSession) -> WikiOverviewResponse:
+    return await _service.get_overview(session)
 
 
 @router.get("/wiki/tree", response_model=WikiTreeResponse)

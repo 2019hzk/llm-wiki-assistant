@@ -13,11 +13,22 @@ import {
 
 export const wikiKeys = {
   all: ["wiki"] as const,
+  overview: ["wiki", "overview"] as const,
   tree: ["wiki", "tree"] as const,
   page: (path: string) => ["wiki", "page", path] as const,
   graph: ["wiki", "graph"] as const,
   search: (q: string) => ["wiki", "search", q] as const,
 };
+
+export function useWikiOverviewQuery() {
+  return useQuery({
+    queryKey: wikiKeys.overview,
+    queryFn: async () => unwrapApi(await apiClient.GET("/api/v1/wiki/overview")),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+    meta: { silentError: true },
+  });
+}
 
 export function useWikiTreeQuery() {
   return useQuery<WikiTreeResponse>({
@@ -79,6 +90,7 @@ export function useUpdateWikiPageMutation() {
       qc.invalidateQueries({ queryKey: wikiKeys.page(vars.path) });
       qc.invalidateQueries({ queryKey: wikiKeys.tree });
       qc.invalidateQueries({ queryKey: wikiKeys.graph });
+      qc.invalidateQueries({ queryKey: wikiKeys.overview });
       qc.invalidateQueries({ queryKey: ["history"] });
     },
   });

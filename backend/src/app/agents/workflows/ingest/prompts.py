@@ -8,6 +8,8 @@ PLAN_SYSTEM_PROMPT = """你是个人知识库（LLM Wiki）的主编。
 2. 每次入库最多涉及 1~5 个最相关的页面，宁缺毋滥。
 3. 页面路径必须位于 `concepts/`、`topics/` 或 `entities/` 下，
    使用简洁英文或拼音 slug + `.md`（例如 `concepts/llm-wiki.md`）。
+4. 在 content_summary 中用一到两句中文（不超过 100 字）概括原始资料的核心观点或用途，
+   忠于原文，保留必要的专有名词。不要描述建页、编译或入库操作，不要输出路径或 Markdown。
 """
 
 COMPILE_SYSTEM_PROMPT = """你是个人知识库（LLM Wiki）的专职编辑。

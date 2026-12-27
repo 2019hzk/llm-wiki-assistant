@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { wikiKeys } from "@/features/wiki/queries";
 
 import {
   apiClient,
@@ -74,25 +75,29 @@ export function useWechatCandidatesQuery(enabled: boolean) {
   });
 }
 
-export function useImportWechatVideoMutation() {
+function useRefreshVideoLibrary() {
   const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: videoKeys.all });
+    void qc.invalidateQueries({ queryKey: wikiKeys.overview });
+  };
+}
+
+export function useImportWechatVideoMutation() {
+  const refresh = useRefreshVideoLibrary();
   return useMutation({
     mutationFn: async (body: ImportWechatVideoPayload) =>
       unwrapApi(await apiClient.POST("/api/v1/videos/import/wechat", { body })),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: videoKeys.all });
-    },
+    onSuccess: refresh,
   });
 }
 
 export function useImportDouyinVideoMutation() {
-  const qc = useQueryClient();
+  const refresh = useRefreshVideoLibrary();
   return useMutation({
     mutationFn: async (body: ImportDouyinVideoPayload) =>
       unwrapApi(await apiClient.POST("/api/v1/videos/import/douyin", { body })),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: videoKeys.all });
-    },
+    onSuccess: refresh,
   });
 }
 
@@ -104,7 +109,7 @@ export function useOpenVideoFolderMutation() {
 }
 
 export function useUploadVideoMutation() {
-  const qc = useQueryClient();
+  const refresh = useRefreshVideoLibrary();
   return useMutation({
     mutationFn: async (payload: {
       file: File;
@@ -122,14 +127,12 @@ export function useUploadVideoMutation() {
       form.append("auto_ingest", String(autoTranscribe ? (payload.auto_ingest ?? true) : false));
       return uploadMultipart<MediaVideoItem>("/api/v1/videos/upload", form);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: videoKeys.all });
-    },
+    onSuccess: refresh,
   });
 }
 
 export function useDeleteVideoMutation() {
-  const qc = useQueryClient();
+  const refresh = useRefreshVideoLibrary();
   return useMutation({
     mutationFn: async (videoId: string) =>
       unwrapApi(
@@ -137,9 +140,7 @@ export function useDeleteVideoMutation() {
           params: { path: { video_id: videoId } },
         })
       ),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: videoKeys.all });
-    },
+    onSuccess: refresh,
   });
 }
 

@@ -4,7 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   apiClient,
+  type ApiSchemas,
   type IngestJob,
+  type paths,
   unwrapApi,
   uploadMultipart,
 } from "@/api/client";
@@ -14,6 +16,25 @@ export const captureKeys = {
 };
 
 const ACTIVE_JOB_STATUSES = new Set(["pending", "planning", "compiling"]);
+
+export type CaptureHistory = ApiSchemas["CaptureHistoryResponse"];
+type HistoryQuery = NonNullable<paths["/api/v1/capture/history"]["get"]["parameters"]["query"]>;
+export type HistoryState = NonNullable<HistoryQuery["state"]>;
+export const HISTORY_PAGE_SIZE = 10;
+
+export function useCaptureHistoryQuery(q: string, state: HistoryState, page: number) {
+  const query = { q, state, limit: HISTORY_PAGE_SIZE, offset: (page - 1) * HISTORY_PAGE_SIZE };
+  return useQuery({
+    queryKey: [...captureKeys.jobs, "history", query],
+    queryFn: async () => unwrapApi(await apiClient.GET("/api/v1/capture/history", {
+      params: { query },
+    })),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: ({ state }) => state.data?.processing ? 3_000 : 60_000,
+    meta: { silentError: true },
+  });
+}
 
 export function hasRunningJobs(jobs: IngestJob[] | undefined): boolean {
   return Boolean(jobs?.some((j) => ACTIVE_JOB_STATUSES.has(j.status)));

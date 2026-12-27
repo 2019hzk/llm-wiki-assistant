@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, HttpUrl
 
@@ -27,3 +27,20 @@ class IngestJobResponse(BaseModel):
     token_usage: dict[str, Any] | None = None
     created_at: str | None = None
     finished_at: str | None = None
+
+
+HistoryFilter = Literal["all", "processing", "done", "failed"]
+
+
+class CaptureHistoryPage(BaseModel):
+    title: str
+    summary: str
+
+
+class CaptureHistoryResponse(BaseModel):
+    items: list[IngestJobResponse]
+    pages: dict[str, CaptureHistoryPage]
+    total: int
+    today: int
+    processing: int
+    done: int

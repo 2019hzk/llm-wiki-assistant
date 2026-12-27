@@ -2,7 +2,7 @@ import asyncio
 import re
 from collections import defaultdict
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -27,6 +27,7 @@ from app.modules.wiki.schemas import (
     UpdateWikiPageRequest,
     UpdateWikiPageResponse,
     WikiGraphResponse,
+    WikiOverviewResponse,
     WikiPageDetailResponse,
     WikiPageSummary,
     WikiSearchHit,
@@ -227,6 +228,15 @@ class WikiService:
 
     async def count_pages(self, session: AsyncSession) -> int:
         return await WikiRepository(session).count_pages()
+
+    async def get_overview(self, session: AsyncSession) -> WikiOverviewResponse:
+        # Use local calendar days, matching the timestamps written to the vault.
+        midnight = datetime.combine(datetime.now().date(), time.min)
+        counts = await WikiRepository(session).overview_counts(
+            start=midnight.astimezone(),
+            end=(midnight + timedelta(days=1)).astimezone(),
+        )
+        return WikiOverviewResponse(**counts)
 
     async def get_tree(self, session: AsyncSession) -> WikiTreeResponse:
         rows = await WikiRepository(session).list_all_pages()
