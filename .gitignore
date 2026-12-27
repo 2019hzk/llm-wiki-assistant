@@ -9,6 +9,8 @@ frontend/.env.local
 vault/
 media/
 backups/
+docs/demo/raw/
+docs/demo/promo/
 
 # Python
 .venv/

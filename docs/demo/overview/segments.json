@@ -1,0 +1,21 @@
+{
+  "video": [
+    ["01_welcome.mp4", 0.3, 5.3],
+    ["02_inbox_sidebar.mp4", 0.8, 6.0],
+    ["03c_video_transcript.mp4", 1.1, 3.7],
+    ["04_wiki.mp4", 0.2, 4.6],
+    ["05_graph.mp4", 0.4, 6.4],
+    ["06d_ask_rich.mp4", 0.2, 4.0],
+    ["07_lint.mp4", 0.3, 3.4],
+    ["08_review.mp4", 0.1, 4.5],
+    ["09_settings_theme.mp4", 0.4, 4.5]
+  ],
+  "gif": [
+    ["01_welcome.mp4", 1.0, 4.4],
+    ["02_inbox_sidebar.mp4", 3.6, 2.6],
+    ["05_graph.mp4", 0.6, 4.0],
+    ["06d_ask_rich.mp4", 0.3, 3.2],
+    ["08_review.mp4", 0.1, 2.8],
+    ["09_settings_theme.mp4", 1.0, 3.0]
+  ]
+}

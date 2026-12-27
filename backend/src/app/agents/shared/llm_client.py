@@ -80,7 +80,7 @@ def resolve_model_for_tier(cfg: RuntimeConfig, tier: ModelTier) -> str:
     return cfg.llm_compile_model or cfg.llm_plan_model
 
 
-def build_openai_client(cfg: RuntimeConfig, *, timeout: float = 90.0) -> AsyncOpenAI:
+def build_openai_client(cfg: RuntimeConfig, *, timeout: float = 180.0) -> AsyncOpenAI:
     if not cfg.llm_api_key:
         raise ValidationDomainError("尚未配置 LLM API Key，请先在「系统设置」填写模型配置。")
     return AsyncOpenAI(

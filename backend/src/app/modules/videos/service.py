@@ -11,7 +11,7 @@ from typing import Any
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.exceptions import NotFoundError, ValidationDomainError
+from app.core.exceptions import ConflictError, NotFoundError, ValidationDomainError
 from app.core.vault import VaultManager
 from app.modules.capture.scraper import save_raw_document
 from app.modules.capture.service import CaptureService
@@ -570,6 +570,8 @@ class VideoService:
         self, session: AsyncSession, *, video_id: str
     ) -> VideoItemResponse:
         video = await VideoRepository(session).get_or_raise(video_id)
+        if video.status in {"downloading", "transcribing", "ingesting"}:
+            raise ConflictError("该视频正在处理中，请等待当前任务完成")
         video.status = "transcribing"
         video.error_message = None
         await session.commit()
@@ -586,6 +588,10 @@ class VideoService:
         self, session: AsyncSession, *, video_id: str
     ) -> VideoIngestResponse:
         video = await VideoRepository(session).get_or_raise(video_id)
+        if video.status == "ingesting":
+            raise ConflictError("该视频正在沉淀知识中，请等待当前任务完成")
+        if video.status in {"downloading", "transcribing"}:
+            raise ConflictError("该视频正在处理中，请稍后再试")
         if not video.raw_path:
             raise ValidationDomainError("请先完成语音转写后再沉淀到 Wiki")
         job = await self._capture.create_job_in_session(

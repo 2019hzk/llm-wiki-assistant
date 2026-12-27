@@ -1,0 +1,17 @@
+{
+  "video": {
+    "width": 1280,
+    "height": 800,
+    "fps": 24,
+    "duration_seconds": 42.21,
+    "bytes": 8969569
+  },
+  "gif": {
+    "fps": 8,
+    "width": 900,
+    "colors": 64,
+    "bytes": 7959562,
+    "duration_seconds": 20,
+    "loop": 0
+  }
+}
